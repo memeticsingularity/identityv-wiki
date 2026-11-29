@@ -6,15 +6,15 @@
 - `dev`：日常创作线。本次从空仓库直接建立 `dev`。
 - 功能分支（可选）：`feat/<topic>`，完成后 squash 回 `dev`。
 
-提交信息使用 Conventional Commits：
+提交信息使用中文，前缀表明改动范围：
 
 ```
-feat(web): add character index filters
-feat(api): expose story chapters with evidence
-data: import 91 character snapshots from BWIKI
-docs: define analysis content model
-fix(web): keep portrait ratio on narrow cards
-chore: add dev scripts and env sample
+前端：增加人物索引筛选
+后端：补充章节证据接口
+数据：导入 91 位角色 BWIKI 快照
+文档：补充分析内容模型
+修复：窄屏下人物卡比例错位
+杂项：补充本地启动脚本
 ```
 
 一次提交只做一件事；数据导入与 UI 改动分开；生成物与脚本同批提交，保证可复现。
