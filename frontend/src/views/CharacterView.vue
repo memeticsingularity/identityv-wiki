@@ -205,14 +205,7 @@ watch(
     <nav class="section-nav">
       <div class="container section-nav__inner">
         <button
-          v-for="item in [
-            { id: 'profile', label: '人物侧写' },
-            { id: 'deductions', label: '推演' },
-            { id: 'relations', label: '关系网' },
-            { id: 'chapters', label: '登场章节' },
-            { id: 'gallery', label: '时装与物品' },
-            { id: 'role-days', label: '角色日' },
-          ]"
+          v-for="item in tocItems"
           :key="item.id"
           type="button"
           :class="{ 'is-active': activeSection === item.id }"
