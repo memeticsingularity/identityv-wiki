@@ -1,0 +1,81 @@
+# 夜莺档案 · Nightingale Archive
+
+第五人格（Identity V）非官方剧情资料站。从 BWIKI 的角色与剧情整理出发，重做为更适合**读剧情、看证据、做推论**的浅色编辑式页面。
+
+- 人物索引：91 位角色，支持阵营 / 定位 / 难度 / 关键词筛选
+- 角色档案：人物侧写、特质、推演、角色日、关系网、登场章节
+- 剧情卷宗：3 卷 11 章，事件节拍 + 证据卡 + 分析 + 反证
+- 叙事分析：5 篇专题，带置信度、证据链、反证与未解问题
+- 关系图谱：交互式 SVG，按阵营与关系类型筛选
+- 全局搜索：`Ctrl / Cmd + K`
+
+> 非商业同人项目。角色、立绘与游戏文本版权归网易 / Identity V 项目组所有；资料整理来源见 [docs/data-sources.md](docs/data-sources.md)。
+
+## 技术栈
+
+| 层 | 选择 |
+|:--|:--|
+| 前端 | Vue 3 + TypeScript + Vite + 原生 CSS |
+| 后端 | Python 3.10 + FastAPI |
+| 数据 | JSON 快照 → SQLite 只读库 |
+| 图谱 | 手写 SVG + 轻量力导向布局 |
+
+选择理由与目录说明见 [docs/architecture.md](docs/architecture.md)。
+
+## 本地运行
+
+需要 Node.js 20+、Python 3.10+。
+
+```powershell
+# 1. 后端
+cd backend
+pip install -r requirements.txt
+python scripts/build_db.py
+uvicorn app.main:app --reload --port 8000
+
+# 2. 前端（另开终端）
+cd frontend
+npm install
+npm run dev
+```
+
+打开 <http://127.0.0.1:5173>。Vite 会把 `/api` 与 `/portraits` 代理到 `8000`。
+
+生产构建：
+
+```powershell
+cd frontend
+npm run build
+# FastAPI 会自动挂载 frontend/dist，可直接访问 http://127.0.0.1:8000
+```
+
+## 数据刷新
+
+```powershell
+cd backend
+python scripts/import_bwiki.py     # 使用本地缓存；--refresh 强制回源
+python scripts/build_db.py
+```
+
+`import_bwiki.py` 会抓取角色页、关系网页与 760px 立绘，写入 `backend/app/data/`；`stories.json` 与 `insights.json` 是人工维护内容，不会被覆盖。
+
+## 文档
+
+- [需求文档](docs/requirements.md)
+- [工作流](docs/workflow.md)
+- [技术架构](docs/architecture.md)
+- [数据来源与版权](docs/data-sources.md)
+- [视觉系统](docs/design-system.md)
+- [协作说明](AGENTS.md)
+
+## 目录
+
+```
+backend/    FastAPI、SQLite 构建、BWIKI 导入脚本、数据快照
+frontend/   Vue 3 页面、设计 token、关系图谱
+docs/       需求 / 工作流 / 架构 / 数据源 / 设计系统
+```
+
+## 状态
+
+MVP 已可运行。下一步：活动剧情与角色日长文、证据全文检索、个人批注、章节收藏与阅读进度。

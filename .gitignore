@@ -15,6 +15,7 @@ frontend/.vite/
 *.tsbuildinfo
 
 # Local scratch
+backend/scripts/.cache/
 work/
 tmp/
 *.log
@@ -24,3 +25,4 @@ Thumbs.db
 # Playwright
 test-results/
 playwright-report/
+frontend/.screenshot.mjs
