@@ -22,7 +22,37 @@ class Meta(BaseModel):
     chapters: int
     insights: int
     portraits: int
+    cosmetics: int = 0
+    skins: int = 0
+    accessories: int = 0
     license_note: str
+
+
+class Cosmetic(BaseModel):
+    slug: str
+    name: str
+    kind: Literal["skin", "accessory"]
+    quality: str
+    character: str | None = None
+    character_slug: str | None = None
+    character_kind: str | None = None
+    obtain: str | None = None
+    price: str | None = None
+    description: str | None = None
+    note: str | None = None
+    limited: str | None = None
+    english_name: str | None = None
+    collab: str | None = None
+    series: str | None = None
+    season: int | None = None
+    related: list[str] = Field(default_factory=list)
+    image: str | None = None
+    page: str | None = None
+
+
+class CosmeticDetail(Cosmetic):
+    character_character: "CharacterSummary | None" = None
+    related_items: list[Cosmetic] = Field(default_factory=list)
 
 
 class CharacterSummary(BaseModel):
@@ -149,7 +179,7 @@ class Graph(BaseModel):
 
 
 class SearchHit(BaseModel):
-    type: Literal["character", "chapter", "insight"]
+    type: Literal["character", "chapter", "insight", "cosmetic"]
     title: str
     subtitle: str | None = None
     href: str
@@ -164,3 +194,4 @@ class SearchResult(BaseModel):
 CharacterDetail.model_rebuild()
 ChapterDetail.model_rebuild()
 InsightDetail.model_rebuild()
+CosmeticDetail.model_rebuild()

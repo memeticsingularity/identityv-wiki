@@ -98,6 +98,33 @@ CREATE TABLE IF NOT EXISTS insights (
     related_chapters TEXT NOT NULL DEFAULT '[]',
     sort_order INTEGER NOT NULL DEFAULT 0
 );
+
+CREATE TABLE IF NOT EXISTS cosmetics (
+    slug TEXT PRIMARY KEY,
+    name TEXT NOT NULL,
+    kind TEXT NOT NULL,
+    quality TEXT NOT NULL,
+    character TEXT,
+    character_slug TEXT,
+    character_kind TEXT,
+    obtain TEXT,
+    price TEXT,
+    description TEXT,
+    note TEXT,
+    limited TEXT,
+    english_name TEXT,
+    collab TEXT,
+    series TEXT,
+    season INTEGER,
+    related TEXT NOT NULL DEFAULT '[]',
+    image TEXT,
+    page TEXT,
+    sort_order INTEGER NOT NULL DEFAULT 0
+);
+
+CREATE INDEX IF NOT EXISTS idx_cosmetics_kind ON cosmetics(kind, quality, sort_order);
+CREATE INDEX IF NOT EXISTS idx_cosmetics_character ON cosmetics(character_slug);
+CREATE INDEX IF NOT EXISTS idx_cosmetics_series ON cosmetics(series);
 """
 
 CHARACTER_JSON = (

@@ -327,6 +327,100 @@ class Repository:
             "edges": edges,
         }
 
+    # ---------------------------------------------------------------- cosmetics
+    COSMETIC_COLUMNS = (
+        "slug, name, kind, quality, character, character_slug, character_kind, "
+        "obtain, price, description, note, limited, english_name, collab, series, "
+        "season, related, image, page"
+    )
+
+    def _cosmetic(self, row: sqlite3.Row | dict[str, Any]) -> dict[str, Any]:
+        data = dict(row)
+        data["related"] = loads(data.get("related"), [])
+        return data
+
+    def list_cosmetics(
+        self,
+        kind: str = "all",
+        quality: str = "",
+        character: str = "",
+        limited: str = "",
+        series: str = "",
+        season: str = "",
+        q: str = "",
+        sort: str = "quality",
+    ) -> list[dict[str, Any]]:
+        clauses: list[str] = []
+        params: list[Any] = []
+        if kind and kind != "all":
+            clauses.append("kind = ?")
+            params.append(kind)
+        if quality:
+            clauses.append("quality = ?")
+            params.append(quality)
+        if character:
+            if character in {"general", "general-survivor", "general-hunter", "general-all"}:
+                clauses.append("character_kind = 'general'")
+            else:
+                clauses.append("character_slug = ?")
+                params.append(character)
+        if limited:
+            clauses.append("limited = ?")
+            params.append(limited)
+        if series:
+            clauses.append("series = ?")
+            params.append(series)
+        if season:
+            try:
+                clauses.append("season = ?")
+                params.append(int(season))
+            except ValueError:
+                pass
+        if q:
+            like = f"%{q.strip()}%"
+            clauses.append(
+                "(name LIKE ? OR description LIKE ? OR note LIKE ? OR character LIKE ? OR english_name LIKE ?)"
+            )
+            params.extend([like] * 5)
+        where = f"WHERE {' AND '.join(clauses)}" if clauses else ""
+        order = {
+            "name": "name COLLATE NOCASE",
+            "recent": "season DESC, sort_order",
+            "character": "character COLLATE NOCASE, quality, name",
+        }.get(sort, "sort_order")
+        rows = self.conn.execute(
+            f"SELECT {self.COSMETIC_COLUMNS} FROM cosmetics {where} ORDER BY {order}",
+            params,
+        ).fetchall()
+        return [self._cosmetic(row) for row in rows]
+
+    def get_cosmetic(self, slug: str) -> dict[str, Any] | None:
+        row = self.conn.execute(
+            f"SELECT {self.COSMETIC_COLUMNS} FROM cosmetics WHERE slug = ?", (slug,)
+        ).fetchone()
+        if row is None:
+            return None
+        detail = self._cosmetic(row)
+        if detail.get("character_slug"):
+            character = self.conn.execute(
+                "SELECT * FROM characters WHERE slug = ?", (detail["character_slug"],)
+            ).fetchone()
+            detail["character_character"] = (
+                self._character_summary(character) if character else None
+            )
+        else:
+            detail["character_character"] = None
+        related_names = detail.get("related") or []
+        detail["related_items"] = []
+        if related_names:
+            placeholders = ",".join("?" for _ in related_names)
+            rows = self.conn.execute(
+                f"SELECT {self.COSMETIC_COLUMNS} FROM cosmetics WHERE name IN ({placeholders})",
+                related_names,
+            ).fetchall()
+            detail["related_items"] = [self._cosmetic(row) for row in rows]
+        return detail
+
     # ------------------------------------------------------------------- search
     def search(self, query: str, limit: int = 16) -> list[dict[str, Any]]:
         q = query.strip()
@@ -387,6 +481,25 @@ class Repository:
                     "subtitle": row["question"],
                     "href": f"/analysis/{row['slug']}",
                     "meta": f"置信度 {row['confidence']}",
+                }
+            )
+        rows = self.conn.execute(
+            """
+            SELECT slug, name, kind, quality, character FROM cosmetics
+            WHERE name LIKE ? OR character LIKE ? OR description LIKE ?
+            ORDER BY sort_order LIMIT ?
+            """,
+            (like, like, like, limit),
+        ).fetchall()
+        for row in rows:
+            hits.append(
+                {
+                    "type": "cosmetic",
+                    "title": row["name"],
+                    "subtitle": f"{row['character']} · {row['quality']}"
+                    + ("时装" if row["kind"] == "skin" else "随身物品"),
+                    "href": f"/gallery?item={row['slug']}",
+                    "meta": "图鉴",
                 }
             )
         # Prefer exact prefix matches, then shorter titles.

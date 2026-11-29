@@ -15,11 +15,73 @@ def load(name: str) -> Any:
     return json.loads((DATA_DIR / name).read_text(encoding="utf-8"))
 
 
+def load_optional(name: str) -> Any:
+    path = DATA_DIR / name
+    if not path.exists():
+        return []
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def norm_name(value: str | None) -> str:
+    return (value or "").strip().strip("“”\"'").replace(" ", "").lower()
+
+
+ENRICHED_FIELDS = (
+    "slug",
+    "image",
+    "description",
+    "note",
+    "limited",
+    "series",
+    "season",
+    "obtain",
+    "price",
+)
+
+
+def build_cosmetic_index(cosmetics: list[dict[str, Any]]) -> tuple[dict[tuple, dict], dict[tuple, dict]]:
+    by_character: dict[tuple, dict] = {}
+    by_quality: dict[tuple, dict] = {}
+    for item in cosmetics:
+        key = (item.get("character_slug"), item["kind"], norm_name(item.get("name")))
+        by_character.setdefault(key, item)
+        by_quality.setdefault(
+            (item["kind"], norm_name(item.get("name")), item["quality"]), item
+        )
+    return by_character, by_quality
+
+
+def enrich_gallery(
+    entries: list[dict[str, Any]],
+    kind: str,
+    character_slug: str,
+    by_character: dict[tuple, dict],
+    by_quality: dict[tuple, dict],
+) -> list[dict[str, Any]]:
+    enriched: list[dict[str, Any]] = []
+    for entry in entries:
+        name = norm_name(entry.get("name"))
+        match = by_character.get((character_slug, kind, name)) or by_quality.get(
+            (kind, name, entry.get("quality"))
+        )
+        if not match:
+            enriched.append(entry)
+            continue
+        merged = {"name": entry.get("name") or match["name"], "quality": match["quality"]}
+        for field in ENRICHED_FIELDS:
+            value = match.get(field)
+            if value not in (None, ""):
+                merged[field] = value
+        enriched.append(merged)
+    return enriched
+
+
 def build_database(db_path: Path = DB_PATH) -> dict[str, int]:
     characters = load("characters.json")
     stories = load("stories.json")
     insights = load("insights.json")
     meta = load("meta.json")
+    cosmetics = load_optional("cosmetics.json")
 
     by_name: dict[str, str] = {}
     for character in characters:
@@ -29,6 +91,23 @@ def build_database(db_path: Path = DB_PATH) -> dict[str, int]:
                 by_name[value] = character["slug"]
         for alias in filter(None, (character.get("aliases") or "").split("、")):
             by_name[alias] = character["slug"]
+
+    by_character, by_quality = build_cosmetic_index(cosmetics)
+    enriched_gallery: dict[str, dict[str, list[dict[str, Any]]]] = {}
+    matched = 0
+    for character in characters:
+        skins = enrich_gallery(
+            character.get("skins", []), "skin", character["slug"], by_character, by_quality
+        )
+        accessories = enrich_gallery(
+            character.get("accessories", []),
+            "accessory",
+            character["slug"],
+            by_character,
+            by_quality,
+        )
+        matched += sum(1 for item in skins + accessories if item.get("slug"))
+        enriched_gallery[character["slug"]] = {"skins": skins, "accessories": accessories}
 
     if db_path.exists():
         db_path.unlink()
@@ -61,8 +140,8 @@ def build_database(db_path: Path = DB_PATH) -> dict[str, int]:
                 c.get("avatar"),
                 c.get("story"),
                 json.dumps(c.get("traits", []), ensure_ascii=False),
-                json.dumps(c.get("skins", []), ensure_ascii=False),
-                json.dumps(c.get("accessories", []), ensure_ascii=False),
+                json.dumps(enriched_gallery[c["slug"]]["skins"], ensure_ascii=False),
+                json.dumps(enriched_gallery[c["slug"]]["accessories"], ensure_ascii=False),
                 json.dumps(c.get("deductions", []), ensure_ascii=False),
                 json.dumps(c.get("profile", {}), ensure_ascii=False),
                 json.dumps(c.get("role_days", []), ensure_ascii=False),
@@ -165,6 +244,43 @@ def build_database(db_path: Path = DB_PATH) -> dict[str, int]:
         insight_rows,
     )
 
+    cosmetics_rows = [
+        (
+            item["slug"],
+            item["name"],
+            item["kind"],
+            item["quality"],
+            item.get("character"),
+            item.get("character_slug"),
+            item.get("character_kind"),
+            item.get("obtain"),
+            item.get("price"),
+            item.get("description"),
+            item.get("note"),
+            item.get("limited"),
+            item.get("english_name"),
+            item.get("collab"),
+            item.get("series"),
+            item.get("season"),
+            json.dumps(item.get("related", []), ensure_ascii=False),
+            item.get("image"),
+            item.get("page"),
+            index,
+        )
+        for index, item in enumerate(cosmetics)
+    ]
+    if cosmetics_rows:
+        conn.executemany(
+            """
+            INSERT INTO cosmetics (
+                slug, name, kind, quality, character, character_slug, character_kind,
+                obtain, price, description, note, limited, english_name, collab, series,
+                season, related, image, page, sort_order
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            cosmetics_rows,
+        )
+
     meta_rows = [
         ("fetched_at", str(meta.get("fetched_at", ""))),
         ("source", str(meta.get("source", ""))),
@@ -174,6 +290,15 @@ def build_database(db_path: Path = DB_PATH) -> dict[str, int]:
         ("arcs", str(len(arc_rows))),
         ("insights", str(len(insight_rows))),
         ("portraits", str(len(list((DATA_DIR / "portraits").glob("*.webp"))))),
+        ("cosmetics", str(len(cosmetics_rows))),
+        (
+            "skins",
+            str(sum(1 for item in cosmetics if item.get("kind") == "skin")),
+        ),
+        (
+            "accessories",
+            str(sum(1 for item in cosmetics if item.get("kind") == "accessory")),
+        ),
         ("license_note", str(meta.get("license_note", ""))),
     ]
     conn.executemany("INSERT OR REPLACE INTO meta (key, value) VALUES (?, ?)", meta_rows)
@@ -183,6 +308,8 @@ def build_database(db_path: Path = DB_PATH) -> dict[str, int]:
         "arcs": len(arc_rows),
         "chapters": len(chapter_rows),
         "insights": len(insight_rows),
+        "cosmetics": len(cosmetics_rows),
+        "gallery_matched": matched,
         "db": str(db_path),
     }
     conn.close()

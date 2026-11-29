@@ -8,11 +8,12 @@ from pathlib import Path
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.db import DATA_DIR, DB_PATH, connect
-from app.routers import characters, graph, insights, meta, search, stories
+from app.routers import characters, cosmetics, graph, insights, meta, search, stories
 from app.seed import build_database
 
 mimetypes.add_type("image/webp", ".webp")
@@ -51,6 +52,8 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
+app.add_middleware(GZipMiddleware, minimum_size=2048)
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
@@ -76,7 +79,7 @@ def health() -> dict[str, object]:
     return {"status": "ok", "characters": characters, "chapters": chapters}
 
 
-for module in (characters, stories, insights, graph, search, meta):
+for module in (characters, cosmetics, stories, insights, graph, search, meta):
     app.include_router(module.router, prefix="/api")
 
 if (DATA_DIR / "portraits").exists():
@@ -84,6 +87,13 @@ if (DATA_DIR / "portraits").exists():
 
 if (DATA_DIR / "avatars").exists():
     app.mount("/avatars", StaticFiles(directory=DATA_DIR / "avatars"), name="avatars")
+
+if (DATA_DIR / "gallery").exists():
+    app.mount(
+        "/gallery-assets",
+        StaticFiles(directory=DATA_DIR / "gallery"),
+        name="gallery-assets",
+    )
 
 if FRONTEND_DIST.exists():
     app.mount("/", SPAStaticFiles(directory=FRONTEND_DIST, html=True), name="frontend")

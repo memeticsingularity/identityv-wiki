@@ -71,3 +71,32 @@ def test_graph_and_search():
     result = client.get("/api/search?q=园丁")
     assert result.status_code == 200
     assert any(hit["type"] == "character" for hit in result.json()["hits"])
+
+
+def test_cosmetic_catalog():
+    response = client.get("/api/cosmetics?kind=accessory&quality=稀世")
+    assert response.status_code == 200
+    rows = response.json()
+    assert rows
+    assert all(item["kind"] == "accessory" and item["quality"] == "稀世" for item in rows)
+
+    item = rows[0]
+    assert item["description"]
+    detail = client.get(f"/api/cosmetics/{item['slug']}")
+    assert detail.status_code == 200
+    assert detail.json()["name"] == item["name"]
+
+    by_character = client.get("/api/cosmetics?character=hong-die&kind=skin")
+    assert by_character.status_code == 200
+    assert all(row["character_slug"] == "hong-die" for row in by_character.json())
+
+    missing = client.get("/api/cosmetics/not-a-real-item")
+    assert missing.status_code == 404
+
+
+def test_character_gallery_is_enriched():
+    body = client.get("/api/characters/hong-die").json()
+    assert any(item.get("image") for item in body["skins"])
+    assert any(item.get("description") for item in body["skins"])
+    assert any(item.get("slug") for item in body["accessories"])
+

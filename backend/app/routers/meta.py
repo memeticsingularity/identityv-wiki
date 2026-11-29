@@ -21,5 +21,8 @@ def meta(repo: Repository = Depends(get_repository)):
         "chapters": int(data.get("chapters", 0)),
         "insights": int(data.get("insights", 0)),
         "portraits": int(data.get("portraits", 0)),
+        "cosmetics": int(data.get("cosmetics", 0)),
+        "skins": int(data.get("skins", 0)),
+        "accessories": int(data.get("accessories", 0)),
         "license_note": data.get("license_note", ""),
     }
