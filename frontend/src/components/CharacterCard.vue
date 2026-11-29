@@ -59,7 +59,7 @@ const imageSrc = computed(() => props.character.portrait ?? '')
   margin-left: auto;
   color: var(--faint);
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 16px;
   font-weight: 400;
 }
 
@@ -76,7 +76,7 @@ const imageSrc = computed(() => props.character.portrait ?? '')
 
 .portrait-fallback span {
   font-family: var(--font-mono);
-  font-size: 8px;
+  font-size: 16px;
   letter-spacing: 0.16em;
 }
 

@@ -14,6 +14,7 @@ import {
 } from 'lucide-vue-next'
 import { api } from '../api'
 import type { CharacterDetail } from '../types'
+import TableOfContents from '../components/TableOfContents.vue'
 import { difficultyMarks, factionClass, factionLabel, pad, splitParagraphs } from '../lib/format'
 
 const route = useRoute()
@@ -54,7 +55,7 @@ const profileFields = computed(() => {
     likes: '喜欢',
     dislikes: '厌恶',
     personality: '性格',
-    group: '关系组别',
+    group: '组别',
     occupation: '职业',
     related: '相关角色',
   }
@@ -66,6 +67,17 @@ const profileFields = computed(() => {
 const primaryRelation = computed(() => {
   if (!character.value) return []
   return character.value.relations.slice(0, 5)
+})
+
+const tocItems = computed(() => {
+  const items = [
+    { id: 'profile', label: '人物侧写' },
+    { id: 'deductions', label: '推演' },
+    { id: 'relations', label: '关系网' },
+    { id: 'chapters', label: '登场章节' },
+  ]
+  if (character.value?.role_days.length) items.push({ id: 'role-days', label: '角色日' })
+  return items
 })
 
 function scrollTo(id: string) {
@@ -355,6 +367,9 @@ watch(
 
       <aside class="character-aside">
         <div class="aside-sticky">
+          <section class="aside-panel toc-panel">
+            <TableOfContents :items="tocItems" title="本页目录" />
+          </section>
           <section class="aside-panel">
             <div class="aside-title">
               <span class="eyebrow">FACT SHEET</span>
@@ -441,7 +456,7 @@ watch(
   gap: 12px;
   min-height: 60vh;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 16px;
 }
 
 .loading-page .spinner {
@@ -482,7 +497,7 @@ watch(
   justify-content: space-between;
   gap: 10px;
   color: rgba(32, 36, 31, 0.52);
-  font-size: 8px;
+  font-size: 16px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
 }
@@ -503,7 +518,7 @@ watch(
   min-height: 430px;
   color: var(--line-strong);
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: 16px;
   letter-spacing: 0.14em;
 }
 
@@ -536,7 +551,7 @@ watch(
   margin-top: 10px;
   color: var(--muted);
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 16px;
   letter-spacing: 0.14em;
 }
 
@@ -577,7 +592,7 @@ watch(
   display: block;
   color: var(--faint);
   font-family: var(--font-mono);
-  font-size: 8px;
+  font-size: 16px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
 }
@@ -585,7 +600,7 @@ watch(
 .hero-facts strong {
   display: block;
   margin-top: 5px;
-  font-size: 12px;
+  font-size: 16px;
   font-weight: 500;
   line-height: 1.5;
 }
@@ -620,7 +635,7 @@ watch(
   border: 0;
   background: transparent;
   color: var(--muted);
-  font-size: 11.5px;
+  font-size: 16px;
   letter-spacing: 0.04em;
 }
 
@@ -648,7 +663,7 @@ watch(
 .section-nav__source {
   margin-left: auto;
   color: var(--faint);
-  font-size: 8px;
+  font-size: 16px;
   letter-spacing: 0.1em;
 }
 
@@ -684,13 +699,13 @@ watch(
   max-width: 620px;
   margin-top: 10px;
   color: var(--muted);
-  font-size: 12.5px;
+  font-size: 16px;
   line-height: 1.85;
 }
 
 .story-prose {
   max-width: var(--reading);
-  font-size: 15.5px;
+  font-size: 16px;
 }
 
 .profile-grid {
@@ -716,13 +731,13 @@ watch(
   width: 48px;
   color: var(--faint);
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: 16px;
   letter-spacing: 0.08em;
 }
 
 .profile-field p {
   color: var(--ink-soft);
-  font-size: 12px;
+  font-size: 16px;
   line-height: 1.7;
 }
 
@@ -746,7 +761,7 @@ watch(
 
 .subhead .mono {
   color: var(--faint);
-  font-size: 8px;
+  font-size: 16px;
   letter-spacing: 0.1em;
 }
 
@@ -775,18 +790,18 @@ watch(
 
 .trait-row > .mono {
   color: var(--gold);
-  font-size: 8px;
+  font-size: 16px;
 }
 
 .trait-row strong {
   display: block;
-  font-size: 12.5px;
+  font-size: 16px;
   font-weight: 500;
 }
 
 .trait-row small {
   color: var(--faint);
-  font-size: 9px;
+  font-size: 16px;
 }
 
 .trait-row svg {
@@ -808,13 +823,13 @@ watch(
   margin-bottom: 16px;
   color: var(--clay);
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: 16px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
 }
 
 .diary-block p {
-  font-size: 14px;
+  font-size: 16px;
   line-height: 2;
   color: var(--ink-soft);
 }
@@ -847,7 +862,7 @@ watch(
 
 .deduction-index {
   color: var(--gold);
-  font-size: 9px;
+  font-size: 16px;
   letter-spacing: 0.08em;
 }
 
@@ -859,7 +874,7 @@ watch(
 
 .deduction-content {
   color: var(--muted);
-  font-size: 11.5px;
+  font-size: 16px;
   line-height: 1.7;
 }
 
@@ -881,7 +896,7 @@ watch(
   padding-left: 16px;
   border-left: 1px solid var(--clay);
   color: var(--ink-soft);
-  font-size: 13px;
+  font-size: 16px;
   line-height: 1.9;
 }
 
@@ -909,7 +924,7 @@ watch(
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  font-size: 12px;
+  font-size: 16px;
   color: var(--ink);
 }
 
@@ -935,7 +950,7 @@ watch(
   align-items: center;
   gap: 5px;
   color: var(--clay);
-  font-size: 10px;
+  font-size: 16px;
   letter-spacing: 0.04em;
 }
 
@@ -948,7 +963,7 @@ watch(
 .relation-note {
   max-width: 260px;
   color: var(--faint);
-  font-size: 9.5px;
+  font-size: 16px;
   line-height: 1.6;
   text-align: right;
 }
@@ -992,7 +1007,7 @@ watch(
 .appearance-copy p {
   margin-top: 6px;
   color: var(--muted);
-  font-size: 11.5px;
+  font-size: 16px;
   line-height: 1.75;
 }
 
@@ -1023,7 +1038,7 @@ watch(
 
 .role-day-card .mono {
   color: var(--gold);
-  font-size: 8px;
+  font-size: 16px;
   letter-spacing: 0.12em;
 }
 
@@ -1035,12 +1050,16 @@ watch(
 .role-day-card p {
   margin-top: 8px;
   color: var(--muted);
-  font-size: 11.5px;
+  font-size: 16px;
   line-height: 1.8;
 }
 
 .character-aside {
   position: relative;
+}
+
+.toc-panel {
+  padding: 18px 20px 10px;
 }
 
 .aside-sticky {
@@ -1079,13 +1098,13 @@ watch(
 
 .fact-list dt {
   color: var(--faint);
-  font-size: 10px;
+  font-size: 16px;
 }
 
 .fact-list dd {
   margin: 0;
   color: var(--ink-soft);
-  font-size: 10.5px;
+  font-size: 16px;
   text-align: right;
   line-height: 1.6;
 }
@@ -1103,7 +1122,7 @@ watch(
   align-items: center;
   gap: 7px;
   color: var(--muted);
-  font-size: 9.5px;
+  font-size: 16px;
 }
 
 .aside-relations {
@@ -1116,7 +1135,7 @@ watch(
   align-items: center;
   gap: 8px;
   color: var(--ink-soft);
-  font-size: 10px;
+  font-size: 16px;
   line-height: 1.6;
 }
 
@@ -1139,7 +1158,7 @@ watch(
   border: 0;
   background: transparent;
   color: var(--pine);
-  font-size: 10px;
+  font-size: 16px;
   padding: 0;
 }
 
@@ -1149,12 +1168,12 @@ watch(
 
 .aside-note p {
   color: var(--muted);
-  font-size: 10.5px;
+  font-size: 16px;
   line-height: 1.8;
 }
 
 .small {
-  font-size: 10px;
+  font-size: 16px;
 }
 
 .back-row {

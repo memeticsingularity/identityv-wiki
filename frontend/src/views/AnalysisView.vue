@@ -193,7 +193,7 @@ onMounted(async () => {
   max-width: 560px;
   margin-top: 22px;
   color: var(--ink-soft);
-  font-size: 14px;
+  font-size: 16px;
   line-height: 2;
 }
 
@@ -218,7 +218,7 @@ onMounted(async () => {
 
 .method-item p {
   color: var(--muted);
-  font-size: 10px;
+  font-size: 16px;
   line-height: 1.7;
 }
 
@@ -252,7 +252,7 @@ onMounted(async () => {
   justify-content: space-between;
   gap: 20px;
   color: var(--faint);
-  font-size: 8px;
+  font-size: 16px;
   letter-spacing: 0.1em;
 }
 
@@ -276,7 +276,7 @@ onMounted(async () => {
   max-width: 560px;
   margin-top: 16px;
   color: var(--muted);
-  font-size: 12.5px;
+  font-size: 16px;
   line-height: 1.9;
 }
 
@@ -287,7 +287,7 @@ onMounted(async () => {
   margin-top: auto;
   padding-top: 30px;
   color: var(--pine);
-  font-size: 11px;
+  font-size: 16px;
 }
 
 .lead-card__right {
@@ -347,7 +347,7 @@ onMounted(async () => {
   overflow: hidden;
   background: var(--night-soft);
   color: rgba(255, 255, 255, 0.6);
-  font-size: 9px;
+  font-size: 16px;
 }
 
 .lead-person img {
@@ -375,7 +375,7 @@ onMounted(async () => {
 
 .grid-head .mono {
   color: var(--faint);
-  font-size: 8px;
+  font-size: 16px;
   letter-spacing: 0.1em;
 }
 
@@ -425,14 +425,14 @@ onMounted(async () => {
   margin-top: 8px;
   color: var(--clay);
   font-family: var(--font-display);
-  font-size: 14px;
+  font-size: 16px;
   line-height: 1.7;
 }
 
 .insight-card__summary {
   margin-top: 12px;
   color: var(--muted);
-  font-size: 11.5px;
+  font-size: 16px;
   line-height: 1.85;
 }
 
@@ -488,7 +488,7 @@ onMounted(async () => {
   max-width: 560px;
   margin-top: 8px;
   color: var(--muted);
-  font-size: 11.5px;
+  font-size: 16px;
   line-height: 1.9;
 }
 
@@ -503,7 +503,7 @@ onMounted(async () => {
   align-items: center;
   gap: 8px;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 16px;
 }
 
 .dot {

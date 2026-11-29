@@ -51,7 +51,7 @@ body {
   color: var(--ink);
   background: var(--paper);
   font-family: var(--font-body);
-  font-size: 15px;
+  font-size: 16px;
   line-height: 1.8;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -148,7 +148,7 @@ blockquote {
   gap: 10px;
   color: var(--muted);
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 16px;
   letter-spacing: 0.18em;
   text-transform: uppercase;
   line-height: 1.5;
@@ -167,7 +167,7 @@ blockquote {
 
 .eyebrow {
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 16px;
   letter-spacing: 0.2em;
   text-transform: uppercase;
   color: var(--muted);
@@ -201,7 +201,7 @@ blockquote {
   padding: 0 22px;
   border: 1px solid transparent;
   border-radius: var(--radius-sm);
-  font-size: 13px;
+  font-size: 16px;
   letter-spacing: 0.04em;
   transition: background 180ms var(--ease), color 180ms var(--ease),
     border-color 180ms var(--ease), transform 180ms var(--ease);
@@ -238,7 +238,7 @@ blockquote {
   padding: 0;
   border: 0;
   color: var(--pine);
-  font-size: 13px;
+  font-size: 16px;
   border-bottom: 1px solid var(--line-strong);
   border-radius: 0;
   transition: color 160ms ease, border-color 160ms ease;
@@ -264,7 +264,7 @@ blockquote {
   border: 1px solid var(--line);
   border-radius: 999px;
   color: var(--ink-soft);
-  font-size: 11px;
+  font-size: 16px;
   line-height: 1.4;
   white-space: nowrap;
 }
@@ -341,7 +341,7 @@ blockquote {
 .section-head p {
   max-width: 440px;
   color: var(--muted);
-  font-size: 13.5px;
+  font-size: 16px;
   line-height: 1.8;
 }
 
@@ -351,7 +351,7 @@ blockquote {
   gap: 12px;
   color: var(--gold);
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 16px;
   letter-spacing: 0.16em;
   margin-bottom: 12px;
 }
@@ -364,7 +364,7 @@ blockquote {
   gap: 8px;
   padding: 24px 0;
   color: var(--muted);
-  font-size: 11.5px;
+  font-size: 16px;
 }
 
 .breadcrumbs a:hover {
@@ -442,7 +442,7 @@ blockquote {
   right: 12px;
   color: rgba(32, 36, 31, 0.42);
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 16px;
   letter-spacing: 0.1em;
 }
 
@@ -471,7 +471,7 @@ blockquote {
 .character-card__full {
   margin-top: 4px;
   color: var(--muted);
-  font-size: 11.5px;
+  font-size: 16px;
   line-height: 1.5;
 }
 
@@ -485,7 +485,7 @@ blockquote {
 .character-card__roles .tag {
   min-height: 21px;
   padding: 1px 7px;
-  font-size: 10px;
+  font-size: 16px;
 }
 
 .character-card--skeleton .character-card__visual,
@@ -536,13 +536,13 @@ blockquote {
   border-left: 1px solid var(--line-strong);
   color: var(--ink);
   font-family: var(--font-display);
-  font-size: 15.5px;
+  font-size: 16px;
   line-height: 1.85;
 }
 
 .evidence-card__note {
   color: var(--muted);
-  font-size: 12.5px;
+  font-size: 16px;
   line-height: 1.7;
 }
 
@@ -550,7 +550,7 @@ blockquote {
   margin-top: 10px;
   color: var(--faint);
   font-family: var(--font-mono);
-  font-size: 9.5px;
+  font-size: 16px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
@@ -563,7 +563,7 @@ blockquote {
   min-height: 20px;
   padding: 1px 7px;
   border-radius: 999px;
-  font-size: 9.5px;
+  font-size: 16px;
   letter-spacing: 0.08em;
 }
 
@@ -588,7 +588,7 @@ blockquote {
   align-items: center;
   gap: 7px;
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 16px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--muted);
@@ -633,7 +633,7 @@ blockquote {
 
 /* Prose */
 .prose {
-  font-size: 15.5px;
+  font-size: 16px;
   line-height: 1.95;
   color: var(--ink-soft);
 }

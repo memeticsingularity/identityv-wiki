@@ -299,7 +299,7 @@ onMounted(async () => {
   gap: 12px;
   min-height: 62vh;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 16px;
 }
 
 .home-loading .spinner {
@@ -347,7 +347,7 @@ onMounted(async () => {
   max-width: 520px;
   margin-top: 24px;
   color: var(--ink-soft);
-  font-size: 14.5px;
+  font-size: 16px;
   line-height: 2;
 }
 
@@ -362,7 +362,7 @@ onMounted(async () => {
   margin-top: 24px;
   color: var(--faint);
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: 16px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
@@ -388,7 +388,7 @@ onMounted(async () => {
   display: flex;
   justify-content: space-between;
   color: var(--faint);
-  font-size: 8px;
+  font-size: 16px;
   letter-spacing: 0.14em;
 }
 
@@ -416,7 +416,7 @@ onMounted(async () => {
 
 .hero-plate__caption span:last-child {
   color: var(--muted);
-  font-size: 10.5px;
+  font-size: 16px;
 }
 
 .hero-quote {
@@ -444,7 +444,7 @@ onMounted(async () => {
   display: block;
   margin-top: 14px;
   color: rgba(255, 255, 255, 0.5);
-  font-size: 8px;
+  font-size: 16px;
   letter-spacing: 0.08em;
 }
 
@@ -453,7 +453,7 @@ onMounted(async () => {
   right: 0;
   top: -22px;
   color: var(--faint);
-  font-size: 8px;
+  font-size: 16px;
   letter-spacing: 0.18em;
   writing-mode: vertical-rl;
 }
@@ -484,7 +484,7 @@ onMounted(async () => {
 
 .hero-stats span {
   color: var(--muted);
-  font-size: 11px;
+  font-size: 16px;
 }
 
 .hero-stats__note {
@@ -538,7 +538,7 @@ onMounted(async () => {
   z-index: 1;
   color: rgba(255, 255, 255, 0.55);
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: 16px;
   letter-spacing: 0.16em;
   text-transform: uppercase;
 }
@@ -571,7 +571,7 @@ onMounted(async () => {
   align-items: center;
   gap: 8px;
   color: rgba(255, 255, 255, 0.75);
-  font-size: 11px;
+  font-size: 16px;
   letter-spacing: 0.06em;
 }
 
@@ -591,7 +591,7 @@ onMounted(async () => {
 .featured-summary {
   margin-top: 18px;
   color: var(--ink-soft);
-  font-size: 14px;
+  font-size: 16px;
   line-height: 1.95;
 }
 
@@ -615,7 +615,7 @@ onMounted(async () => {
   padding: 4px 9px 4px 4px;
   border: 1px solid var(--line);
   border-radius: 999px;
-  font-size: 10.5px;
+  font-size: 16px;
   color: var(--ink-soft);
   transition: border-color 150ms ease;
 }
@@ -668,7 +668,7 @@ onMounted(async () => {
   max-width: 360px;
   margin-top: 20px;
   color: var(--muted);
-  font-size: 13px;
+  font-size: 16px;
   line-height: 1.9;
 }
 
@@ -699,7 +699,7 @@ onMounted(async () => {
   align-items: center;
   gap: 18px;
   margin-top: 12px;
-  font-size: 10px;
+  font-size: 16px;
 }
 
 .insight-list {
@@ -723,7 +723,7 @@ onMounted(async () => {
 .insight-row__index {
   padding-top: 4px;
   color: var(--gold);
-  font-size: 9px;
+  font-size: 16px;
   letter-spacing: 0.1em;
 }
 
@@ -735,7 +735,7 @@ onMounted(async () => {
 .insight-row__body p {
   margin-top: 5px;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 16px;
   line-height: 1.7;
 }
 
@@ -787,7 +787,7 @@ onMounted(async () => {
   display: block;
   margin-bottom: 22px;
   color: var(--gold);
-  font-size: 9px;
+  font-size: 16px;
   letter-spacing: 0.12em;
 }
 
@@ -805,7 +805,7 @@ onMounted(async () => {
 .method-step p {
   margin-top: 8px;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 16px;
   line-height: 1.85;
 }
 
@@ -931,7 +931,7 @@ onMounted(async () => {
   }
 
   .hero-stats span {
-    font-size: 9px;
+    font-size: 16px;
     line-height: 1.5;
   }
 

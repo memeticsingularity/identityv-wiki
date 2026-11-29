@@ -26,3 +26,4 @@ Thumbs.db
 test-results/
 playwright-report/
 frontend/.screenshot.mjs
+frontend/.audit.mjs

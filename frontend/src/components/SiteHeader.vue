@@ -165,7 +165,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
   margin-top: 4px;
   color: var(--muted);
   font-family: var(--font-mono);
-  font-size: 7.5px;
+  font-size: 16px;
   font-style: normal;
   letter-spacing: 0.18em;
 }
@@ -181,7 +181,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
   position: relative;
   padding: 6px 0;
   color: var(--ink-soft);
-  font-size: 12.5px;
+  font-size: 16px;
   letter-spacing: 0.04em;
   transition: color 160ms ease;
 }
@@ -222,7 +222,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
   border: 1px solid var(--line);
   background: var(--surface);
   color: var(--muted);
-  font-size: 11px;
+  font-size: 16px;
   transition: border-color 160ms ease, color 160ms ease;
 }
 
@@ -239,7 +239,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
   background: var(--paper);
   color: var(--faint);
   font-family: var(--font-mono);
-  font-size: 8.5px;
+  font-size: 16px;
   letter-spacing: 0.04em;
 }
 
@@ -272,7 +272,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
 
 .mobile-link .mono {
   color: var(--gold);
-  font-size: 9px;
+  font-size: 16px;
   letter-spacing: 0.12em;
 }
 
@@ -290,7 +290,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
   border: 1px solid var(--line);
   background: var(--surface);
   color: var(--muted);
-  font-size: 12px;
+  font-size: 16px;
 }
 
 @media (max-width: 1050px) {

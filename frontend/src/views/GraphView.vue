@@ -353,7 +353,7 @@ onMounted(async () => {
   max-width: 600px;
   margin-top: 18px;
   color: var(--ink-soft);
-  font-size: 13.5px;
+  font-size: 16px;
   line-height: 1.95;
 }
 
@@ -379,7 +379,7 @@ onMounted(async () => {
 
 .graph-stats span {
   color: var(--muted);
-  font-size: 9.5px;
+  font-size: 16px;
 }
 
 .control-bar {
@@ -411,7 +411,7 @@ onMounted(async () => {
   border: 0;
   background: transparent;
   color: var(--muted);
-  font-size: 10.5px;
+  font-size: 16px;
 }
 
 .scope-tabs button.is-active {
@@ -425,7 +425,7 @@ onMounted(async () => {
   border: 1px solid var(--line);
   background: transparent;
   color: var(--ink-soft);
-  font-size: 10.5px;
+  font-size: 16px;
 }
 
 .category-toggles {
@@ -442,7 +442,7 @@ onMounted(async () => {
   border: 1px solid transparent;
   background: transparent;
   color: var(--faint);
-  font-size: 10px;
+  font-size: 16px;
   opacity: 0.55;
   transition: all 140ms ease;
 }
@@ -489,7 +489,7 @@ onMounted(async () => {
   border: 0;
   background: transparent;
   color: var(--muted);
-  font-size: 9.5px;
+  font-size: 16px;
 }
 
 .reset-btn:hover {
@@ -514,11 +514,11 @@ onMounted(async () => {
   gap: 18px;
   padding-top: 10px;
   color: var(--faint);
-  font-size: 9px;
+  font-size: 16px;
 }
 
 .graph-footnote .mono {
-  font-size: 8px;
+  font-size: 16px;
   letter-spacing: 0.1em;
 }
 
@@ -551,7 +551,7 @@ onMounted(async () => {
 .aside-placeholder > p {
   margin-top: 10px;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 16px;
   line-height: 1.9;
 }
 
@@ -571,7 +571,7 @@ onMounted(async () => {
   border-bottom: 1px solid var(--line);
   background: transparent;
   color: var(--ink-soft);
-  font-size: 11px;
+  font-size: 16px;
   text-align: left;
 }
 
@@ -585,7 +585,7 @@ onMounted(async () => {
 
 .top-row .mono {
   color: var(--faint);
-  font-size: 8px;
+  font-size: 16px;
 }
 
 .selected-top {
@@ -621,7 +621,7 @@ onMounted(async () => {
 
 .selected-top p {
   color: var(--muted);
-  font-size: 10px;
+  font-size: 16px;
 }
 
 .selected-loading {
@@ -630,7 +630,7 @@ onMounted(async () => {
   gap: 8px;
   padding: 18px 0;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 16px;
 }
 
 .selected-loading .spinner {
@@ -642,7 +642,7 @@ onMounted(async () => {
 .selected-story {
   margin-top: 16px;
   color: var(--ink-soft);
-  font-size: 11px;
+  font-size: 16px;
   line-height: 1.9;
 }
 
@@ -656,7 +656,7 @@ onMounted(async () => {
 .selected-actions .btn {
   min-height: 34px;
   padding: 0 12px;
-  font-size: 10px;
+  font-size: 16px;
 }
 
 .selected-relations {
@@ -679,7 +679,7 @@ onMounted(async () => {
   align-items: baseline;
   padding: 7px 0;
   border-bottom: 1px solid var(--line);
-  font-size: 10px;
+  font-size: 16px;
 }
 
 .edge-person {
@@ -687,7 +687,7 @@ onMounted(async () => {
   background: transparent;
   padding: 0;
   color: var(--pine);
-  font-size: 10px;
+  font-size: 16px;
   text-align: left;
 }
 
@@ -699,12 +699,12 @@ onMounted(async () => {
 
 .edge-relation {
   color: var(--clay);
-  font-size: 9px;
+  font-size: 16px;
 }
 
 .edge-direction {
   color: var(--faint);
-  font-size: 8.5px;
+  font-size: 16px;
   text-align: right;
 }
 

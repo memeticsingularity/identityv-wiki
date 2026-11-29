@@ -62,14 +62,23 @@ onMounted(async () => {
       正在展开卷宗
     </div>
 
-    <div v-else-if="error" class="container state">
+    <details v-if="!loading && !error" class="container volume-toc">
+      <summary>卷宗目录 · {{ arcs.length }} 卷 {{ chapterCount }} 章</summary>
+      <a v-for="arc in arcs" :key="arc.slug" :href="`#${arc.slug}`">
+        <span class="mono">{{ pad(arc.order) }}</span>
+        <span>{{ arc.title }}</span>
+        <span class="mono">{{ arc.chapters.length }} 章</span>
+      </a>
+    </details>
+
+    <div v-if="error" class="container state">
       <strong>卷宗暂时无法展开</strong>
       <p>{{ error }}</p>
     </div>
 
-    <div v-else class="timeline-wrap">
+    <div v-if="!loading && !error" class="timeline-wrap">
       <div class="container">
-        <section v-for="arc in arcs" :key="arc.slug" class="arc-block">
+        <section v-for="arc in arcs" :id="arc.slug" :key="arc.slug" class="arc-block">
           <div class="arc-meta">
             <div class="arc-number serif">{{ pad(arc.order) }}</div>
             <p class="eyebrow">VOLUME {{ pad(arc.order) }}</p>
@@ -164,7 +173,7 @@ onMounted(async () => {
   max-width: 600px;
   margin-top: 22px;
   color: var(--ink-soft);
-  font-size: 14px;
+  font-size: 16px;
   line-height: 2;
 }
 
@@ -175,7 +184,7 @@ onMounted(async () => {
   gap: 22px;
   margin-top: 28px;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 16px;
 }
 
 .stories-meta span {
@@ -186,7 +195,7 @@ onMounted(async () => {
 
 .stories-meta .mono {
   color: var(--faint);
-  font-size: 8px;
+  font-size: 16px;
   letter-spacing: 0.12em;
 }
 
@@ -215,7 +224,7 @@ onMounted(async () => {
 
 .volume-row .mono {
   color: var(--gold);
-  font-size: 8px;
+  font-size: 16px;
   letter-spacing: 0.08em;
 }
 
@@ -234,7 +243,7 @@ onMounted(async () => {
   margin-top: 24px;
   color: var(--faint);
   font-family: var(--font-mono);
-  font-size: 8px;
+  font-size: 16px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
 }
@@ -243,8 +252,49 @@ onMounted(async () => {
   padding-top: 20px;
 }
 
+.volume-toc {
+  display: none;
+}
+
+@media (max-width: 820px) {
+  .volume-toc {
+    display: block;
+    margin-top: 20px;
+    padding: 0 16px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+  }
+
+  .volume-toc summary {
+    padding: 14px 0;
+    cursor: pointer;
+    color: var(--ink-soft);
+    font-family: var(--font-display);
+    font-size: 18px;
+  }
+
+  .volume-toc a {
+    display: grid;
+    grid-template-columns: 30px 1fr auto;
+    gap: 8px;
+    padding: 10px 0;
+    border-top: 1px solid var(--line);
+    color: var(--ink-soft);
+    font-size: 16px;
+  }
+
+  .volume-toc a:hover {
+    color: var(--pine);
+  }
+
+  .volume-toc .mono {
+    color: var(--gold);
+  }
+}
+
 .arc-block {
   display: grid;
+  scroll-margin-top: 96px;
   grid-template-columns: 300px minmax(0, 1fr);
   gap: 70px;
   padding: 58px 0 70px;
@@ -274,21 +324,21 @@ onMounted(async () => {
 .arc-subtitle {
   margin-top: 4px;
   color: var(--ink-soft);
-  font-size: 12px;
+  font-size: 16px;
 }
 
 .arc-era {
   margin-top: 16px;
   color: var(--clay);
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: 16px;
   letter-spacing: 0.08em;
 }
 
 .arc-summary {
   margin-top: 18px;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 16px;
   line-height: 1.9;
 }
 
@@ -303,7 +353,7 @@ onMounted(async () => {
   display: block;
   margin-top: 22px;
   color: var(--faint);
-  font-size: 9.5px;
+  font-size: 16px;
 }
 
 .arc-chapters {
@@ -329,14 +379,14 @@ onMounted(async () => {
 
 .chapter-num {
   color: var(--gold);
-  font-size: 13px;
+  font-size: 16px;
   letter-spacing: 0.02em;
 }
 
 .chapter-era {
   color: var(--faint);
   font-family: var(--font-mono);
-  font-size: 8px;
+  font-size: 16px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
@@ -347,7 +397,7 @@ onMounted(async () => {
   gap: 4px;
   margin-left: auto;
   color: var(--muted);
-  font-size: 9px;
+  font-size: 16px;
   opacity: 0;
   transform: translateX(-4px);
   transition: opacity 180ms ease, transform 180ms ease, color 180ms ease;
@@ -378,7 +428,7 @@ onMounted(async () => {
 
 .chapter-row__body p {
   color: var(--muted);
-  font-size: 11.5px;
+  font-size: 16px;
   line-height: 1.85;
 }
 
@@ -405,7 +455,7 @@ onMounted(async () => {
   background: var(--paper-deep);
   overflow: hidden;
   color: var(--faint);
-  font-size: 8px;
+  font-size: 16px;
 }
 
 .chapter-person img {
@@ -419,7 +469,7 @@ onMounted(async () => {
   margin-left: 12px;
   color: var(--faint);
   font-family: var(--font-mono);
-  font-size: 8px;
+  font-size: 16px;
 }
 
 .chapter-arrow {
@@ -441,7 +491,7 @@ onMounted(async () => {
 
 .timeline-end .mono {
   color: var(--faint);
-  font-size: 8px;
+  font-size: 16px;
   letter-spacing: 0.14em;
 }
 

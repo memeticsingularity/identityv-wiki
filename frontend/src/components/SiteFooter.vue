@@ -87,7 +87,7 @@ const year = new Date().getFullYear()
   margin-bottom: 4px;
   color: rgba(255, 255, 255, 0.38);
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: 16px;
   letter-spacing: 0.18em;
   text-transform: uppercase;
 }
@@ -97,7 +97,7 @@ const year = new Date().getFullYear()
   align-items: center;
   gap: 4px;
   color: rgba(255, 255, 255, 0.72);
-  font-size: 12.5px;
+  font-size: 16px;
   transition: color 150ms ease;
 }
 
@@ -111,7 +111,7 @@ const year = new Date().getFullYear()
   gap: 24px;
   padding-top: 22px;
   color: rgba(255, 255, 255, 0.36);
-  font-size: 10px;
+  font-size: 16px;
   line-height: 1.7;
 }
 

@@ -11,6 +11,7 @@ import {
 } from 'lucide-vue-next'
 import { api } from '../api'
 import type { InsightDetail } from '../types'
+import TableOfContents from '../components/TableOfContents.vue'
 import { confidenceTone, evidenceClass, pad } from '../lib/format'
 
 const route = useRoute()
@@ -23,6 +24,16 @@ const confidenceCopy = computed(() => {
   if (value.includes('高')) return '多条独立证据相互支持，且目前没有同样有力的替代解释。'
   if (value.includes('低')) return '主要依赖推断，文本支撑有限，随时可能被新章节修正。'
   return '有明确证据，但存在至少一种同样成立的替代解释。'
+})
+
+const tocItems = computed(() => {
+  const items = [
+    { id: 'argument', label: '论证' },
+    { id: 'evidence', label: '证据链' },
+    { id: 'counterpoints', label: '反证与未解问题' },
+  ]
+  if (insight.value?.related_chapters.length) items.push({ id: 'chapters', label: '相关章节' })
+  return items
 })
 
 async function load(slug: string) {
@@ -85,12 +96,15 @@ watch(
 
       <div class="insight-layout container">
         <main class="insight-main">
+          <div class="mobile-toc">
+            <TableOfContents :items="tocItems" title="本页目录" />
+          </div>
           <section class="thesis-block">
             <span class="eyebrow">THESIS</span>
             <p class="serif">{{ insight.thesis }}</p>
           </section>
 
-          <section class="argument-section">
+          <section id="argument" class="argument-section">
             <div class="article-heading">
               <span class="mono">01</span>
               <h2 class="serif">论证</h2>
@@ -105,7 +119,7 @@ watch(
             </div>
           </section>
 
-          <section class="argument-section">
+          <section id="evidence" class="argument-section">
             <div class="article-heading">
               <span class="mono">02</span>
               <h2 class="serif">证据链</h2>
@@ -133,7 +147,7 @@ watch(
             </div>
           </section>
 
-          <section class="argument-section split-arguments">
+          <section id="counterpoints" class="argument-section split-arguments">
             <div class="counter-box">
               <div class="counter-box__head">
                 <ShieldCheck :size="16" />
@@ -154,7 +168,7 @@ watch(
             </div>
           </section>
 
-          <section v-if="insight.related_chapters.length" class="argument-section">
+          <section v-if="insight.related_chapters.length" id="chapters" class="argument-section">
             <div class="article-heading">
               <span class="mono">03</span>
               <h2 class="serif">相关章节</h2>
@@ -186,6 +200,9 @@ watch(
 
         <aside class="insight-aside">
           <div class="aside-sticky">
+            <section class="aside-panel toc-panel">
+              <TableOfContents :items="tocItems" title="本页目录" />
+            </section>
             <section class="aside-panel">
               <div class="aside-title">
                 <span class="eyebrow">CONFIDENCE</span>
@@ -263,7 +280,7 @@ watch(
   justify-content: space-between;
   gap: 20px;
   color: var(--faint);
-  font-size: 9px;
+  font-size: 16px;
   letter-spacing: 0.1em;
 }
 
@@ -302,6 +319,22 @@ watch(
   min-width: 0;
 }
 
+.mobile-toc {
+  display: none;
+  margin-bottom: 28px;
+  padding: 0 18px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+
+.toc-panel {
+  padding: 18px 20px 10px;
+}
+
+.argument-section {
+  scroll-margin-top: 110px;
+}
+
 .thesis-block {
   padding: 28px 32px;
   background: var(--surface);
@@ -328,7 +361,7 @@ watch(
 
 .article-heading .mono {
   color: var(--gold);
-  font-size: 9px;
+  font-size: 16px;
   letter-spacing: 0.08em;
 }
 
@@ -359,7 +392,7 @@ watch(
 .argument-number {
   padding-top: 4px;
   color: var(--gold);
-  font-size: 8px;
+  font-size: 16px;
 }
 
 .argument-block h3 {
@@ -369,7 +402,7 @@ watch(
 .argument-block p {
   margin-top: 7px;
   color: var(--ink-soft);
-  font-size: 14px;
+  font-size: 16px;
   line-height: 1.95;
 }
 
@@ -404,7 +437,7 @@ watch(
   gap: 7px;
   color: var(--clay);
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: 16px;
   letter-spacing: 0.09em;
 }
 
@@ -417,7 +450,7 @@ watch(
   margin: 14px 0 0;
   padding-left: 16px;
   color: var(--ink-soft);
-  font-size: 12px;
+  font-size: 16px;
   line-height: 1.9;
 }
 
@@ -518,7 +551,7 @@ watch(
 .aside-panel > p {
   margin-top: 10px;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 16px;
   line-height: 1.8;
 }
 
@@ -532,7 +565,7 @@ watch(
   align-items: center;
   gap: 8px;
   color: var(--ink-soft);
-  font-size: 10.5px;
+  font-size: 16px;
 }
 
 .aside-person:hover {
@@ -553,7 +586,7 @@ watch(
   display: grid;
   place-items: center;
   color: var(--faint);
-  font-size: 8px;
+  font-size: 16px;
 }
 
 .aside-tags {
@@ -568,7 +601,7 @@ watch(
   gap: 4px;
   margin-top: 12px;
   color: var(--pine);
-  font-size: 9.5px;
+  font-size: 16px;
 }
 
 @media (max-width: 1000px) {
@@ -583,6 +616,10 @@ watch(
 
   .insight-main {
     max-width: none;
+  }
+
+  .mobile-toc {
+    display: block;
   }
 }
 

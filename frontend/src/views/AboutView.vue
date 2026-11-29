@@ -1,6 +1,14 @@
 <script setup lang="ts">
 import { ArrowUpRight, Database, HeartHandshake, ShieldCheck } from 'lucide-vue-next'
+import TableOfContents from '../components/TableOfContents.vue'
 
+const tocItems = [
+  { id: 'why', label: '为什么另做一个页面' },
+  { id: 'sources', label: '资料从哪里来' },
+  { id: 'evidence', label: '证据分级' },
+  { id: 'rights', label: '版权与使用边界' },
+  { id: 'stack', label: '技术与更新' },
+]
 </script>
 
 <template>
@@ -16,7 +24,10 @@ import { ArrowUpRight, Database, HeartHandshake, ShieldCheck } from 'lucide-vue-
 
     <div class="container about-grid">
       <main class="about-main">
-        <section>
+        <div class="mobile-toc">
+          <TableOfContents :items="tocItems" title="本页目录" />
+        </div>
+        <section id="why">
           <span class="section-index">01 / WHY</span>
           <h2 class="serif">为什么要另做一个页面</h2>
           <p>
@@ -29,7 +40,7 @@ import { ArrowUpRight, Database, HeartHandshake, ShieldCheck } from 'lucide-vue-
           </p>
         </section>
 
-        <section>
+        <section id="sources">
           <span class="section-index">02 / SOURCES</span>
           <h2 class="serif">资料从哪里来</h2>
           <div class="source-list">
@@ -60,7 +71,7 @@ import { ArrowUpRight, Database, HeartHandshake, ShieldCheck } from 'lucide-vue-
           </p>
         </section>
 
-        <section>
+        <section id="evidence">
           <span class="section-index">03 / EVIDENCE</span>
           <h2 class="serif">我们如何标注证据</h2>
           <div class="evidence-legend">
@@ -83,7 +94,7 @@ import { ArrowUpRight, Database, HeartHandshake, ShieldCheck } from 'lucide-vue-
           </p>
         </section>
 
-        <section>
+        <section id="rights">
           <span class="section-index">04 / RIGHTS</span>
           <h2 class="serif">版权与使用边界</h2>
           <div class="rights-box">
@@ -101,7 +112,7 @@ import { ArrowUpRight, Database, HeartHandshake, ShieldCheck } from 'lucide-vue-
           </div>
         </section>
 
-        <section>
+        <section id="stack">
           <span class="section-index">05 / STACK</span>
           <h2 class="serif">技术与更新</h2>
           <p>
@@ -121,6 +132,9 @@ import { ArrowUpRight, Database, HeartHandshake, ShieldCheck } from 'lucide-vue-
       </main>
 
       <aside class="about-aside">
+        <section class="about-toc">
+          <TableOfContents :items="tocItems" title="本页目录" />
+        </section>
         <div class="about-card">
           <HeartHandshake :size="20" :stroke-width="1.3" />
           <h2 class="serif">给 BWIKI 与考据者</h2>
@@ -171,7 +185,7 @@ import { ArrowUpRight, Database, HeartHandshake, ShieldCheck } from 'lucide-vue-
   max-width: 640px;
   margin-top: 22px;
   color: var(--ink-soft);
-  font-size: 14px;
+  font-size: 16px;
   line-height: 2;
 }
 
@@ -186,6 +200,21 @@ import { ArrowUpRight, Database, HeartHandshake, ShieldCheck } from 'lucide-vue-
   padding-bottom: 42px;
   margin-bottom: 42px;
   border-bottom: 1px solid var(--line);
+  scroll-margin-top: 96px;
+}
+
+.mobile-toc {
+  display: none;
+  margin-bottom: 30px;
+  padding: 0 18px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+
+.about-toc {
+  padding: 0 18px;
+  background: var(--surface);
+  border: 1px solid var(--line);
 }
 
 .about-main section:last-child {
@@ -202,7 +231,7 @@ import { ArrowUpRight, Database, HeartHandshake, ShieldCheck } from 'lucide-vue-
 .about-main p {
   max-width: 680px;
   color: var(--ink-soft);
-  font-size: 13.5px;
+  font-size: 16px;
   line-height: 2;
 }
 
@@ -237,7 +266,7 @@ import { ArrowUpRight, Database, HeartHandshake, ShieldCheck } from 'lucide-vue-
 .source-list p {
   margin-top: 3px;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 16px;
   line-height: 1.7;
 }
 
@@ -250,7 +279,7 @@ import { ArrowUpRight, Database, HeartHandshake, ShieldCheck } from 'lucide-vue-
   margin-top: 14px;
   color: var(--faint) !important;
   font-family: var(--font-mono);
-  font-size: 9px !important;
+  font-size: 16px !important;
   letter-spacing: 0.06em;
 }
 
@@ -268,7 +297,7 @@ import { ArrowUpRight, Database, HeartHandshake, ShieldCheck } from 'lucide-vue-
 }
 
 .evidence-legend p {
-  font-size: 12.5px;
+  font-size: 16px;
 }
 
 .rights-box {
@@ -286,7 +315,7 @@ import { ArrowUpRight, Database, HeartHandshake, ShieldCheck } from 'lucide-vue-
 }
 
 .rights-box p {
-  font-size: 12.5px;
+  font-size: 16px;
 }
 
 .rights-box p + p {
@@ -297,7 +326,7 @@ code {
   padding: 2px 5px;
   background: var(--paper-deep);
   font-family: var(--font-mono);
-  font-size: 0.88em;
+  font-size: 16px;
 }
 
 .stack-row {
@@ -332,7 +361,7 @@ code {
 .about-card p {
   margin-top: 10px;
   color: rgba(255, 255, 255, 0.62);
-  font-size: 10.5px;
+  font-size: 16px;
   line-height: 1.9;
 }
 
@@ -360,13 +389,13 @@ code {
 
 .about-card dt {
   color: var(--faint);
-  font-size: 9.5px;
+  font-size: 16px;
 }
 
 .about-card dd {
   margin: 0;
   color: var(--ink-soft);
-  font-size: 10px;
+  font-size: 16px;
 }
 
 .about-cta {
@@ -396,6 +425,14 @@ code {
 
   .about-aside {
     grid-template-columns: repeat(2, 1fr);
+  }
+
+  .about-toc {
+    display: none;
+  }
+
+  .mobile-toc {
+    display: block;
   }
 
   .about-cta {

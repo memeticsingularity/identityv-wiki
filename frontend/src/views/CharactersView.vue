@@ -264,7 +264,7 @@ onMounted(async () => {
   max-width: 560px;
   margin-top: 18px;
   color: var(--muted);
-  font-size: 13.5px;
+  font-size: 16px;
   line-height: 1.9;
 }
 
@@ -286,7 +286,7 @@ onMounted(async () => {
 .page-head__count span {
   color: var(--muted);
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: 16px;
   letter-spacing: 0.08em;
 }
 
@@ -325,7 +325,7 @@ onMounted(async () => {
   border: 0;
   outline: 0;
   background: transparent;
-  font-size: 11.5px;
+  font-size: 16px;
 }
 
 .search-box button {
@@ -348,7 +348,7 @@ onMounted(async () => {
   border: 1px solid transparent;
   background: transparent;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 16px;
   transition: all 150ms ease;
 }
 
@@ -375,7 +375,7 @@ onMounted(async () => {
   border: 1px solid var(--line);
   background: transparent;
   color: var(--ink-soft);
-  font-size: 11px;
+  font-size: 16px;
   appearance: none;
   background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%),
     linear-gradient(135deg, var(--muted) 50%, transparent 50%);
@@ -393,7 +393,7 @@ onMounted(async () => {
   border: 1px solid var(--line);
   background: var(--surface);
   color: var(--ink-soft);
-  font-size: 11px;
+  font-size: 16px;
 }
 
 .filter-toggle:hover {
@@ -409,7 +409,7 @@ onMounted(async () => {
   border-radius: 999px;
   background: var(--pine);
   color: #fff;
-  font-size: 8px;
+  font-size: 16px;
 }
 
 .filter-drawer {
@@ -431,7 +431,7 @@ onMounted(async () => {
   padding-top: 5px;
   color: var(--faint);
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: 16px;
   letter-spacing: 0.1em;
   white-space: nowrap;
 }
@@ -447,7 +447,7 @@ onMounted(async () => {
   border: 1px solid var(--line);
   background: transparent;
   color: var(--muted);
-  font-size: 10.5px;
+  font-size: 16px;
   transition: all 140ms ease;
 }
 
@@ -467,7 +467,7 @@ onMounted(async () => {
   border: 0;
   background: transparent;
   color: var(--clay);
-  font-size: 10.5px;
+  font-size: 16px;
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -482,7 +482,7 @@ onMounted(async () => {
   gap: 20px;
   padding-bottom: 16px;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 16px;
 }
 
 .result-meta .mono {

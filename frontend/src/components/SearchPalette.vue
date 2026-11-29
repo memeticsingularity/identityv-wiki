@@ -252,7 +252,7 @@ const typeLabel: Record<SearchHit['type'], string> = {
   gap: 10px;
   padding: 10px;
   color: var(--ink-soft);
-  font-size: 13px;
+  font-size: 16px;
   transition: background 140ms ease, color 140ms ease;
 }
 
@@ -266,7 +266,7 @@ const typeLabel: Record<SearchHit['type'], string> = {
   padding: 42px 20px;
   color: var(--muted);
   text-align: center;
-  font-size: 13px;
+  font-size: 16px;
 }
 
 .palette-results {
@@ -300,7 +300,7 @@ const typeLabel: Record<SearchHit['type'], string> = {
   width: 42px;
   color: var(--muted);
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: 16px;
   letter-spacing: 0.08em;
 }
 
@@ -331,7 +331,7 @@ const typeLabel: Record<SearchHit['type'], string> = {
 .result-text small {
   margin-top: 2px;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 16px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -340,7 +340,7 @@ const typeLabel: Record<SearchHit['type'], string> = {
 .result-meta {
   flex-shrink: 0;
   color: var(--faint);
-  font-size: 10px;
+  font-size: 16px;
 }
 
 .enter-icon {
@@ -353,7 +353,7 @@ const typeLabel: Record<SearchHit['type'], string> = {
   padding: 10px 20px;
   border-top: 1px solid var(--line);
   color: var(--faint);
-  font-size: 9.5px;
+  font-size: 16px;
 }
 
 kbd {
@@ -364,7 +364,7 @@ kbd {
   border: 1px solid var(--line);
   border-radius: 2px;
   font-family: var(--font-mono);
-  font-size: 8.5px;
+  font-size: 16px;
   text-align: center;
 }
 

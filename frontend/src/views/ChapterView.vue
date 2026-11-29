@@ -13,6 +13,7 @@ import {
 } from 'lucide-vue-next'
 import { api } from '../api'
 import type { Arc, ChapterDetail } from '../types'
+import TableOfContents from '../components/TableOfContents.vue'
 import {
   confidenceTone,
   evidenceClass,
@@ -35,6 +36,14 @@ const globalIndex = computed(() =>
 )
 
 const confidence = computed(() => chapter.value?.analysis?.confidence ?? '中')
+
+const pageToc = computed(() => {
+  const items = [{ id: 'beats', label: '事件' }]
+  if (chapter.value?.evidence.length) items.push({ id: 'evidence', label: '证据' })
+  if (chapter.value?.analysis) items.push({ id: 'analysis', label: '分析' })
+  if (chapter.value?.insights.length) items.push({ id: 'insights', label: '相关专题' })
+  return items
+})
 
 function updateProgress() {
   const scrollable = document.documentElement.scrollHeight - window.innerHeight
@@ -135,10 +144,14 @@ onBeforeUnmount(() => window.removeEventListener('scroll', updateProgress))
               <RouterLink to="/stories" class="toc-back">
                 <ChevronLeft :size="13" /> 全部卷宗
               </RouterLink>
+              <TableOfContents :items="pageToc" title="本章目录" />
             </div>
           </aside>
 
           <article class="chapter-article">
+            <div class="mobile-toc">
+              <TableOfContents :items="pageToc" title="本章目录" />
+            </div>
             <blockquote v-if="chapter.quote" class="chapter-quote">
               <Quote :size="22" :stroke-width="1.1" />
               <p class="serif">{{ chapter.quote }}</p>
@@ -239,7 +252,7 @@ onBeforeUnmount(() => window.removeEventListener('scroll', updateProgress))
               </div>
             </section>
 
-            <section v-if="chapter.insights.length" class="article-section related-insights">
+            <section v-if="chapter.insights.length" id="insights" class="article-section related-insights">
               <div class="article-heading">
                 <span class="mono">04</span>
                 <h2 class="serif">相关专题</h2>
@@ -394,14 +407,14 @@ onBeforeUnmount(() => window.removeEventListener('scroll', updateProgress))
 .chapter-head__arc {
   color: var(--clay);
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: 16px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
 }
 
 .chapter-head__meta .mono {
   color: var(--faint);
-  font-size: 9px;
+  font-size: 16px;
   letter-spacing: 0.08em;
 }
 
@@ -446,7 +459,7 @@ onBeforeUnmount(() => window.removeEventListener('scroll', updateProgress))
 
 .chapter-head__foot .mono {
   color: var(--faint);
-  font-size: 8.5px;
+  font-size: 16px;
   letter-spacing: 0.08em;
 }
 
@@ -481,14 +494,14 @@ onBeforeUnmount(() => window.removeEventListener('scroll', updateProgress))
   padding: 10px 0;
   border-bottom: 1px solid var(--line);
   color: var(--muted);
-  font-size: 10.5px;
+  font-size: 16px;
   line-height: 1.5;
   transition: color 150ms ease;
 }
 
 .toc-row .mono {
   color: var(--faint);
-  font-size: 8px;
+  font-size: 16px;
 }
 
 .toc-row:hover,
@@ -506,7 +519,7 @@ onBeforeUnmount(() => window.removeEventListener('scroll', updateProgress))
   gap: 5px;
   margin-top: 18px;
   color: var(--muted);
-  font-size: 9.5px;
+  font-size: 16px;
 }
 
 .toc-back:hover {
@@ -516,6 +529,14 @@ onBeforeUnmount(() => window.removeEventListener('scroll', updateProgress))
 .chapter-article {
   min-width: 0;
   max-width: var(--reading);
+}
+
+.mobile-toc {
+  display: none;
+  margin-bottom: 28px;
+  padding: 0 18px;
+  background: var(--surface);
+  border: 1px solid var(--line);
 }
 
 .chapter-quote {
@@ -539,7 +560,7 @@ onBeforeUnmount(() => window.removeEventListener('scroll', updateProgress))
   display: block;
   margin-top: 12px;
   color: var(--faint);
-  font-size: 8px;
+  font-size: 16px;
   font-style: normal;
   letter-spacing: 0.1em;
 }
@@ -558,7 +579,7 @@ onBeforeUnmount(() => window.removeEventListener('scroll', updateProgress))
 
 .article-heading .mono {
   color: var(--gold);
-  font-size: 9px;
+  font-size: 16px;
   letter-spacing: 0.08em;
 }
 
@@ -577,7 +598,7 @@ onBeforeUnmount(() => window.removeEventListener('scroll', updateProgress))
 .article-note {
   margin: -8px 0 20px;
   color: var(--faint);
-  font-size: 10px;
+  font-size: 16px;
   line-height: 1.7;
 }
 
@@ -601,7 +622,7 @@ onBeforeUnmount(() => window.removeEventListener('scroll', updateProgress))
 
 .beat-marker .mono {
   color: var(--gold);
-  font-size: 8px;
+  font-size: 16px;
   letter-spacing: 0.08em;
 }
 
@@ -623,7 +644,7 @@ onBeforeUnmount(() => window.removeEventListener('scroll', updateProgress))
 .beat-copy p {
   margin-top: 7px;
   color: var(--ink-soft);
-  font-size: 14px;
+  font-size: 16px;
   line-height: 1.95;
 }
 
@@ -648,7 +669,7 @@ onBeforeUnmount(() => window.removeEventListener('scroll', updateProgress))
 .analysis-thesis p {
   margin-top: 10px;
   color: var(--ink);
-  font-size: 14.5px;
+  font-size: 16px;
   line-height: 1.95;
 }
 
@@ -672,7 +693,7 @@ onBeforeUnmount(() => window.removeEventListener('scroll', updateProgress))
 .analysis-point > .mono {
   padding-top: 3px;
   color: var(--gold);
-  font-size: 8px;
+  font-size: 16px;
 }
 
 .analysis-point h3 {
@@ -684,7 +705,7 @@ onBeforeUnmount(() => window.removeEventListener('scroll', updateProgress))
 .analysis-point p {
   margin-top: 5px;
   color: var(--muted);
-  font-size: 12.5px;
+  font-size: 16px;
   line-height: 1.9;
 }
 
@@ -700,7 +721,7 @@ onBeforeUnmount(() => window.removeEventListener('scroll', updateProgress))
   gap: 7px;
   color: var(--clay);
   font-family: var(--font-mono);
-  font-size: 9px;
+  font-size: 16px;
   letter-spacing: 0.1em;
 }
 
@@ -708,7 +729,7 @@ onBeforeUnmount(() => window.removeEventListener('scroll', updateProgress))
   margin: 12px 0 0;
   padding-left: 16px;
   color: var(--muted);
-  font-size: 12.5px;
+  font-size: 16px;
   line-height: 1.9;
 }
 
@@ -741,7 +762,7 @@ onBeforeUnmount(() => window.removeEventListener('scroll', updateProgress))
 .related-insight-row p {
   margin-top: 4px;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 16px;
 }
 
 .related-insight-row > svg {
@@ -787,7 +808,7 @@ onBeforeUnmount(() => window.removeEventListener('scroll', updateProgress))
 
 .pager-card small {
   color: var(--faint);
-  font-size: 9px;
+  font-size: 16px;
 }
 
 .pager-card.is-next {
@@ -825,13 +846,13 @@ onBeforeUnmount(() => window.removeEventListener('scroll', updateProgress))
 
 .file-list dt {
   color: var(--faint);
-  font-size: 9.5px;
+  font-size: 16px;
 }
 
 .file-list dd {
   margin: 0;
   color: var(--ink-soft);
-  font-size: 10px;
+  font-size: 16px;
   text-align: right;
 }
 
@@ -845,7 +866,7 @@ onBeforeUnmount(() => window.removeEventListener('scroll', updateProgress))
   align-items: center;
   gap: 8px;
   color: var(--ink-soft);
-  font-size: 10.5px;
+  font-size: 16px;
 }
 
 .aside-person:hover {
@@ -866,12 +887,12 @@ onBeforeUnmount(() => window.removeEventListener('scroll', updateProgress))
   display: grid;
   place-items: center;
   color: var(--faint);
-  font-size: 8px;
+  font-size: 16px;
 }
 
 .aside-note p {
   color: var(--muted);
-  font-size: 10px;
+  font-size: 16px;
   line-height: 1.8;
 }
 
@@ -881,7 +902,7 @@ onBeforeUnmount(() => window.removeEventListener('scroll', updateProgress))
   gap: 4px;
   margin-top: 12px;
   color: var(--pine);
-  font-size: 9.5px;
+  font-size: 16px;
 }
 
 .chapter-foot {
@@ -896,7 +917,7 @@ onBeforeUnmount(() => window.removeEventListener('scroll', updateProgress))
 
 .chapter-foot .mono {
   color: var(--faint);
-  font-size: 8px;
+  font-size: 16px;
   letter-spacing: 0.1em;
 }
 
@@ -932,6 +953,10 @@ onBeforeUnmount(() => window.removeEventListener('scroll', updateProgress))
   .chapter-article {
     max-width: none;
   }
+
+  .mobile-toc {
+    display: block;
+  }
 }
 
 @media (max-width: 640px) {
@@ -958,7 +983,7 @@ onBeforeUnmount(() => window.removeEventListener('scroll', updateProgress))
   }
 
   .chapter-head__summary {
-    font-size: 15px;
+    font-size: 16px;
   }
 
   .chapter-head__meta {

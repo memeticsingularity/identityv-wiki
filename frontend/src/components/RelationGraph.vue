@@ -357,7 +357,7 @@ function shouldLabel(node: SimNode): boolean {
 .graph-hint {
   color: var(--faint);
   font-family: var(--font-mono);
-  font-size: 8px;
+  font-size: 16px;
   letter-spacing: 0.1em;
 }
 
@@ -390,7 +390,7 @@ function shouldLabel(node: SimNode): boolean {
   min-width: 38px;
   text-align: center;
   color: var(--faint);
-  font-size: 8px;
+  font-size: 16px;
 }
 
 .graph-svg {
@@ -469,7 +469,7 @@ function shouldLabel(node: SimNode): boolean {
 .node-label {
   fill: var(--ink-soft);
   font-family: var(--font-body);
-  font-size: 10px;
+  font-size: 16px;
   letter-spacing: 0.02em;
   pointer-events: none;
   paint-order: stroke;
@@ -480,7 +480,7 @@ function shouldLabel(node: SimNode): boolean {
 
 .node.is-featured .node-label {
   fill: var(--ink);
-  font-size: 10.5px;
+  font-size: 16px;
   font-weight: 500;
 }
 
@@ -501,7 +501,7 @@ function shouldLabel(node: SimNode): boolean {
   background: var(--surface);
   border: 1px solid var(--line);
   color: var(--muted);
-  font-size: 8.5px;
+  font-size: 16px;
 }
 
 .graph-legend span {
@@ -531,7 +531,7 @@ function shouldLabel(node: SimNode): boolean {
 .legend-note {
   color: var(--faint);
   font-family: var(--font-mono);
-  font-size: 7.5px;
+  font-size: 16px;
   letter-spacing: 0.06em;
 }
 
