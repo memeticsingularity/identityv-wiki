@@ -17,17 +17,26 @@ class Repository:
     def __init__(self, conn: sqlite3.Connection) -> None:
         self.conn = conn
         self._lookup: dict[str, str] | None = None
+        self._full_lookup: dict[str, str] | None = None
 
     # ------------------------------------------------------------------ lookup
     def lookup(self) -> dict[str, str]:
+        """Resolve relation names by page name / display name / alias.
+
+        Full names are deliberately excluded here: a bare "玛丽" in a
+        relationship line can be an NPC (e.g. 咒术师's adoptive mother), not
+        necessarily 红夫人 whose full name happens to be 玛丽. Ambiguous
+        full-name resolution produced false links, so it lives in a stricter
+        secondary map below.
+        """
         if self._lookup is not None:
             return self._lookup
         lookup: dict[str, str] = {}
         rows = self.conn.execute(
-            "SELECT slug, name, full_name, source_name, aliases FROM characters"
+            "SELECT slug, name, source_name, aliases FROM characters"
         ).fetchall()
         for row in rows:
-            values = [row["name"], row["full_name"], row["source_name"]]
+            values = [row["name"], row["source_name"]]
             values += (row["aliases"] or "").replace("、", "|").split("|")
             for value in values:
                 if value:
@@ -36,10 +45,32 @@ class Repository:
         self._lookup = lookup
         return lookup
 
+    def full_lookup(self) -> dict[str, str]:
+        """Only unique, sufficiently specific full names may resolve."""
+        if self._full_lookup is not None:
+            return self._full_lookup
+        buckets: dict[str, set[str]] = {}
+        rows = self.conn.execute("SELECT slug, full_name FROM characters").fetchall()
+        for row in rows:
+            name = _clean_name(row["full_name"])
+            if name:
+                buckets.setdefault(name, set()).add(row["slug"])
+        self._full_lookup = {
+            name: next(iter(slugs))
+            for name, slugs in buckets.items()
+            if len(slugs) == 1 and (len(name) >= 3 or "·" in name)
+        }
+        return self._full_lookup
+
     def _slug_for(self, name: str | None) -> str | None:
         if not name:
             return None
-        return self.lookup().get(name) or self.lookup().get(_clean_name(name))
+        cleaned = _clean_name(name)
+        return (
+            self.lookup().get(name)
+            or self.lookup().get(cleaned)
+            or self.full_lookup().get(cleaned)
+        )
 
     def _character_summary(self, row: sqlite3.Row | dict[str, Any]) -> dict[str, Any]:
         data = dict(row)
