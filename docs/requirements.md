@@ -118,12 +118,12 @@ BWIKI 的角色页信息完整，但存在三个阅读问题：
 
 ## 9. 验收清单
 
-- [ ] `uvicorn` 启动后 `/api/health`、`/api/characters`、`/api/stories` 正常
-- [ ] `npm run build` 通过，无 TypeScript 错误
-- [ ] 91 个角色均有点击可达的详情页
-- [ ] 5 卷 20 章剧情，章节间可前后翻页
-- [ ] 8 篇分析专题，证据卡可展开
-- [ ] 全站文字 ≥ 16px；角色/章节/专题/关于页有页内目录
-- [ ] 图片由 Git LFS 管理，`git lfs fsck` 通过
-- [ ] 桌面与移动端截图各一张，版式无溢出
-- [ ] README 能在 5 分钟内跑起前后端
+- [x] `uvicorn` 启动后 `/api/health`、`/api/characters`、`/api/stories` 正常
+- [x] `npm run build` 通过，无 TypeScript 错误
+- [x] 91 个角色均有点击可达的详情页
+- [x] 5 卷 20 章剧情，章节间可前后翻页
+- [x] 8 篇分析专题，证据卡可展开
+- [x] 全站文字 ≥ 16px；角色/章节/专题/关于页有页内目录
+- [x] 图片由 Git LFS 管理，`git lfs fsck` 通过
+- [x] 桌面与移动端截图各一张，版式无溢出
+- [x] README 能在 5 分钟内跑起前后端
