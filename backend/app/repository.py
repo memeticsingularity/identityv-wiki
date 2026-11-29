@@ -120,6 +120,8 @@ class Repository:
                 "release_date": row["release_date"],
                 "story": row["story"],
                 "traits": loads(row["traits"], []),
+                "skins": loads(row["skins"], []),
+                "accessories": loads(row["accessories"], []),
                 "deductions": loads(row["deductions"], []),
                 "profile": loads(row["profile"], {}),
                 "role_days": loads(row["role_days"], []),

@@ -58,6 +58,8 @@ class CharacterDetail(CharacterSummary):
     release_date: str | None = None
     story: str | None = None
     traits: list[dict[str, Any]] = Field(default_factory=list)
+    skins: list[dict[str, Any]] = Field(default_factory=list)
+    accessories: list[dict[str, Any]] = Field(default_factory=list)
     deductions: list[dict[str, Any]] = Field(default_factory=list)
     profile: dict[str, Any] = Field(default_factory=dict)
     role_days: list[dict[str, Any]] = Field(default_factory=list)

@@ -33,6 +33,8 @@ CREATE TABLE IF NOT EXISTS characters (
     portrait TEXT,
     story TEXT,
     traits TEXT NOT NULL DEFAULT '[]',
+    skins TEXT NOT NULL DEFAULT '[]',
+    accessories TEXT NOT NULL DEFAULT '[]',
     deductions TEXT NOT NULL DEFAULT '[]',
     profile TEXT NOT NULL DEFAULT '{}',
     role_days TEXT NOT NULL DEFAULT '[]',
@@ -97,7 +99,17 @@ CREATE TABLE IF NOT EXISTS insights (
 );
 """
 
-CHARACTER_JSON = ("roles", "traits", "deductions", "profile", "role_days", "relations", "voice")
+CHARACTER_JSON = (
+    "roles",
+    "traits",
+    "skins",
+    "accessories",
+    "deductions",
+    "profile",
+    "role_days",
+    "relations",
+    "voice",
+)
 CHAPTER_JSON = ("beats", "characters", "evidence", "analysis", "insight_slugs")
 ARC_JSON = ("themes",)
 INSIGHT_JSON = (
