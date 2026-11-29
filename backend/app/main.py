@@ -9,6 +9,7 @@ from pathlib import Path
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
+from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.db import DATA_DIR, DB_PATH, connect
 from app.routers import characters, graph, insights, meta, search, stories
@@ -23,10 +24,14 @@ class SPAStaticFiles(StaticFiles):
     """Serve the Vite build, falling back to index.html for client routes."""
 
     async def get_response(self, path: str, scope):  # type: ignore[override]
-        response = await super().get_response(path, scope)
-        if response.status_code == 404:
+        try:
+            return await super().get_response(path, scope)
+        except StarletteHTTPException as exc:
+            # Starlette 新版本用异常而不是 404 Response 表示未命中，
+            # 这里统一回退到 index.html，交给前端路由。
+            if exc.status_code != 404:
+                raise
             return await super().get_response("index.html", scope)
-        return response
 
 
 @asynccontextmanager
