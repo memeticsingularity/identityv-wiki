@@ -39,7 +39,8 @@ identityv-wiki/
 └── frontend/
     ├── src/
     │   ├── api/
-    │   ├── components/
+    │   ├── components/          # 展示组件；ViewportPager = 固定底部分页条
+    │   ├── composables/         # useViewportPagination = 动态每页条数
     │   ├── views/
     │   ├── styles/
     │   ├── router.ts
@@ -75,6 +76,8 @@ Base：`/api`
 | GET | `/search?q=` | 跨角色/章节/专题聚合搜索 |
 
 错误统一为 `{ "detail": "..." }`；所有列表响应带轻量分页字段（MVP 默认全量）。
+
+列表页的分页在客户端完成：API 返回全量快照，`useViewportPagination` 按视口高度与栅格列数算出每页条数，只把当前页渲染进 DOM。因此不需要新增 `page` 查询参数，接口契约不变。
 
 ## 5. 部署形态
 
