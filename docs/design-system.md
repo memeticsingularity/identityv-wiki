@@ -68,9 +68,10 @@
 
 ### 角色卡
 
-- 比例 3:4；底色 `--paper-deep`；立绘 `object-fit: contain`，底部对齐。
-- 名称用衬线；全名与定位用 sans 小字。
-- hover：边框变松绿，立绘上浮 4px，不放大裁切。
+- 索引卡：1:1 方图，使用角色头像（`/avatars/`），`object-fit: cover`；名称用衬线，全名与定位用 sans 小字。
+- 首页侧写卡：3:4，使用全身立绘（`/portraits/`），`object-fit: contain`，底部对齐。
+- 索引卡底色 `--paper-deep`；hover：边框变松绿，头像轻微放大，不裁头。
+- 详情页主视觉保留全身立绘，不把头像放大当立绘。
 
 ### 阅读页
 
