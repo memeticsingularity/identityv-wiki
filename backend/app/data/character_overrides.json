@@ -7,7 +7,8 @@
     },
     "portrait": "/portraits/xiao-shuo-jia.webp",
     "aliases": "侦探",
-    "featured": false
+    "featured": false,
+    "avatar": "/avatars/xiao-shuo-jia.webp"
   },
   "爱丽丝·德罗斯": {
     "story": "爱丽丝·德罗斯，即记者，是 2.0 主线的重要剧情人物，也是玩家在大厅中可操控的角色。她带着德罗斯家族密码箱中的线索重返欧利蒂丝庄园，以记者身份调查与家族、庄园有关的未结悬案。",
@@ -17,6 +18,7 @@
     },
     "portrait": "/portraits/ji-zhe.webp",
     "aliases": "爱丽丝",
-    "featured": false
+    "featured": false,
+    "avatar": "/avatars/ji-zhe.webp"
   }
 }

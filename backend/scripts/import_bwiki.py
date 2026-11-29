@@ -9,6 +9,7 @@ The script writes:
     app/data/characters.json
     app/data/meta.json
     app/data/portraits/<slug>.webp
+    app/data/avatars/<slug>.webp
 
 It intentionally imports only display-sized portraits (760px WebP), never raw
 game assets. Run it from the backend/ directory.
@@ -36,6 +37,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "app" / "data"
 CACHE = Path(__file__).resolve().parent / ".cache"
 PORTRAITS = DATA / "portraits"
+AVATARS = DATA / "avatars"
 
 API = "https://wiki.biligame.com/dwrg/api.php"
 UA = (
@@ -412,6 +414,23 @@ def render_portrait(url: str, slug: str, width: int = 760) -> str | None:
         return None
 
 
+def render_avatar(url: str, slug: str) -> str | None:
+    try:
+        response = requests.get(url, headers={"User-Agent": UA}, timeout=60)
+        response.raise_for_status()
+        image = Image.open(io.BytesIO(response.content))
+        if image.mode not in ("RGBA", "RGB"):
+            image = image.convert("RGBA")
+        target = AVATARS / f"{slug}.webp"
+        target.parent.mkdir(parents=True, exist_ok=True)
+        image.save(target, "WEBP", quality=88, method=6)
+        log(f"avatar {slug}.webp ({target.stat().st_size // 1024} KB)")
+        return f"/avatars/{slug}.webp"
+    except Exception as exc:  # noqa: BLE001
+        log(f"! avatar failed for {slug}: {exc}")
+        return None
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--refresh", action="store_true")
@@ -420,6 +439,7 @@ def main() -> int:
 
     DATA.mkdir(parents=True, exist_ok=True)
     PORTRAITS.mkdir(parents=True, exist_ok=True)
+    AVATARS.mkdir(parents=True, exist_ok=True)
     api = Bwiki(args.refresh)
 
     log("fetching roster")
@@ -501,6 +521,28 @@ def main() -> int:
                 except Exception as exc:  # noqa: BLE001
                     log(f"! image failed {page}: {exc}")
 
+        avatar = None
+        if not args.no_images:
+            target_file = AVATARS / f"{item['slug']}.webp"
+            if target_file.exists():
+                avatar = f"/avatars/{item['slug']}.webp"
+            else:
+                candidates = [
+                    f"{page}头像2.png",
+                    f"{page}头像.png",
+                    f"{item['display']}头像2.png",
+                    f"{item['display']}头像.png",
+                ]
+                filename = next((c for c in candidates if c in images), "")
+                if filename:
+                    try:
+                        url = api.image_url(filename, width=240)
+                        if url:
+                            avatar = render_avatar(url, item["slug"])
+                    except Exception as exc:  # noqa: BLE001
+                        log(f"! avatar failed {page}: {exc}")
+        avatar = avatar or portrait
+
         roles = [value for value in (printouts.get("角色定位") or []) if value]
         if not roles:
             roles = parse_roles(text)
@@ -545,6 +587,7 @@ def main() -> int:
             "birthday": birthday,
             "release_date": release,
             "portrait": portrait,
+            "avatar": avatar,
             "story": story,
             "traits": traits,
             "skins": skins,
@@ -588,6 +631,7 @@ def main() -> int:
         "api": API,
         "characters": len(characters),
         "portraits": len(list(PORTRAITS.glob("*.webp"))),
+        "avatars": len(list(AVATARS.glob("*.webp"))),
         "license_note": "非官方、非商业同人资料整理；角色与文本版权归网易及原作者。",
     }
     (DATA / "meta.json").write_text(

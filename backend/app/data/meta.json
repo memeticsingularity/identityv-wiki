@@ -1,9 +1,10 @@
 {
-  "fetched_at": "2026-11-29T13:27:44+00:00",
+  "fetched_at": "2026-11-29T13:42:33+00:00",
   "source": "https://wiki.biligame.com/dwrg/",
   "source_label": "BWIKI 第五人格 WIKI",
   "api": "https://wiki.biligame.com/dwrg/api.php",
   "characters": 91,
   "portraits": 89,
+  "avatars": 89,
   "license_note": "非官方、非商业同人资料整理；角色与文本版权归网易及原作者。"
 }
