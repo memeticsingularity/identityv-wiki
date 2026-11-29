@@ -8,6 +8,10 @@ const props = withDefaults(
     pageCount: number
     pageSize: number
     total: number
+    /** 当前页第一条在整个列表里的序号（0 起）；分页长度不等时传入 */
+    start?: number
+    /** 当前页实际条数；分页长度不等时传入 */
+    visible?: number
     /** 计量单位，例如「份档案」「条」 */
     unit?: string
     label?: string
@@ -19,9 +23,11 @@ const emit = defineEmits<{ (e: 'update:page', value: number): void }>()
 
 const root = ref<HTMLElement | null>(null)
 
-const visibleCount = computed(() =>
-  Math.max(0, Math.min(props.pageSize, props.total - (props.page - 1) * props.pageSize)),
-)
+const visibleCount = computed(() => {
+  if (props.visible !== undefined) return props.visible
+  const start = props.start ?? (props.page - 1) * props.pageSize
+  return Math.max(0, Math.min(props.pageSize, props.total - start))
+})
 
 function go(next: number) {
   const target = Math.min(props.pageCount, Math.max(1, next))

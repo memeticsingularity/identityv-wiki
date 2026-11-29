@@ -4,7 +4,6 @@ import { ArrowRight, CalendarDays } from 'lucide-vue-next'
 import { api } from '../api'
 import type { CharacterSummary, Faction } from '../types'
 import ViewportPager from '../components/ViewportPager.vue'
-import { useViewportPagination } from '../composables/useViewportPagination'
 import {
   factionClass,
   factionLabel,
@@ -20,7 +19,13 @@ interface DatedEntry {
   month: number
   day: number
   lunar: boolean
-  start: boolean
+}
+
+interface MonthGroup {
+  month: number
+  label: string
+  en: string
+  entries: DatedEntry[]
 }
 
 const characters = ref<CharacterSummary[]>([])
@@ -30,24 +35,31 @@ const error = ref('')
 const currentMonth = new Date().getMonth() + 1
 
 /** 个人角色不参与角色日 / 纪念日，单独在 NPC 图鉴里 */
-const dated = computed<DatedEntry[]>(() => {
-  const rows = characters.value
+const dated = computed<DatedEntry[]>(() =>
+  characters.value
     .filter((character) => character.faction !== 'personal')
     .flatMap((character) => {
       const parsed = parseRoleDay(character.birthday)
       return parsed
         ? [{ character, month: parsed.month, day: parsed.day, lunar: parsed.lunar }]
         : []
-    })
-    .sort(
-      (a, b) =>
-        a.month - b.month || a.day - b.day || a.character.sort_order - b.character.sort_order,
-    )
-  return rows.map((row, index) => ({
-    ...row,
-    start: index === 0 || rows[index - 1].month !== row.month,
-  }))
-})
+    }),
+)
+
+const months = computed<MonthGroup[]>(() =>
+  Array.from({ length: 12 }, (_, index) => {
+    const month = index + 1
+    const entries = dated.value
+      .filter((entry) => entry.month === month)
+      .sort((a, b) => a.day - b.day || a.character.sort_order - b.character.sort_order)
+    return {
+      month,
+      label: monthNames[index] ?? '',
+      en: monthNamesEn[index] ?? '',
+      entries,
+    }
+  }),
+)
 
 const undated = computed(() =>
   characters.value
@@ -55,88 +67,154 @@ const undated = computed(() =>
     .sort((a, b) => a.sort_order - b.sort_order),
 )
 
-const monthStats = computed(() =>
-  Array.from({ length: 12 }, (_, index) => ({
-    month: index + 1,
-    label: monthNames[index] ?? '',
-    en: monthNamesEn[index] ?? '',
-    count: dated.value.filter((entry) => entry.month === index + 1).length,
-  })),
-)
-
-const coveredMonths = computed(() => monthStats.value.filter((month) => month.count).length)
-
-const rowsRef = ref<HTMLElement | null>(null)
-const total = computed(() => dated.value.length)
-const { page, pageCount, pageStart, pageSize } = useViewportPagination(total, {
-  grid: rowsRef,
-  estimateItemHeight: 58,
-  minRows: 3,
-  maxRows: 20,
-})
-
-const pageEntries = computed(() =>
-  dated.value.slice(pageStart.value, pageStart.value + pageSize.value),
-)
+const coveredMonths = computed(() => months.value.filter((month) => month.entries.length).length)
 
 const factionOf = (value: Faction) => factionLabel[value]
 
-/** 分页条只在清单进入视口时固定出现，避免在页首挡住月份索引 */
+const gridRef = ref<HTMLElement | null>(null)
+/** 测高时临时铺开 12 个月，量完再只渲染当前页 */
+const renderAll = ref(true)
+const pageGroups = ref<number[][]>([])
+const page = ref(1)
+
+const pageCount = computed(() => Math.max(1, pageGroups.value.length))
+const visibleMonths = computed(() => {
+  if (renderAll.value || !pageGroups.value.length) return months.value
+  const numbers = pageGroups.value[page.value - 1] ?? []
+  return months.value.filter((month) => numbers.includes(month.month))
+})
+const pageMonthStart = computed(() =>
+  pageGroups.value.slice(0, page.value - 1).reduce((sum, group) => sum + group.length, 0),
+)
+const pageMonthCount = computed(
+  () => pageGroups.value[page.value - 1]?.length ?? months.value.length,
+)
+
 const pagerVisible = ref(false)
-let ledgerObserver: IntersectionObserver | null = null
+let resizeTimer: number | undefined
+let measureToken = 0
 
-watch(rowsRef, (ledger) => {
-  ledgerObserver?.disconnect()
-  ledgerObserver = null
-  if (!ledger) {
-    pagerVisible.value = false
-    return
-  }
-  if (!('IntersectionObserver' in window)) {
-    pagerVisible.value = true
-    return
-  }
-  ledgerObserver = new IntersectionObserver(
-    ([entry]) => {
-      pagerVisible.value = entry.isIntersecting
-    },
-    { rootMargin: '-72px 0px 0px 0px' },
+function headerHeight() {
+  return document.querySelector<HTMLElement>('.site-header')?.offsetHeight ?? 72
+}
+
+function pagerReserve() {
+  const raw = Number.parseFloat(
+    getComputedStyle(document.documentElement).getPropertyValue('--pager-h'),
   )
-  ledgerObserver.observe(ledger)
-})
+  return (Number.isFinite(raw) && raw > 0 ? raw : 65) + 16
+}
 
-onBeforeUnmount(() => {
-  ledgerObserver?.disconnect()
-  ledgerObserver = null
-})
+/** 按实际渲染的每一行高度分页：整行必须落在吸顶栏与分页条之间 */
+async function measurePages() {
+  if (loading.value) return
+  const token = ++measureToken
+  renderAll.value = true
+  await nextTick()
+  if (token !== measureToken) return
+
+  const grid = gridRef.value
+  if (!grid) {
+    renderAll.value = false
+    return
+  }
+
+  const cards = [...grid.children] as HTMLElement[]
+  const style = getComputedStyle(grid)
+  const columns = Math.max(1, style.gridTemplateColumns.split(' ').filter(Boolean).length)
+  const gap = Number.parseFloat(style.rowGap) || 16
+
+  const rowHeights: number[] = []
+  for (let index = 0; index < cards.length; index += columns) {
+    const row = cards.slice(index, index + columns)
+    rowHeights.push(Math.max(...row.map((card) => card.getBoundingClientRect().height)))
+  }
+
+  const available = Math.max(240, window.innerHeight - headerHeight() - pagerReserve())
+  const groups: number[][] = []
+  let current: number[] = []
+  let used = 0
+
+  rowHeights.forEach((height, rowIndex) => {
+    const add = height + (current.length ? gap : 0)
+    if (current.length && used + add > available) {
+      groups.push(current)
+      current = []
+      used = 0
+    }
+    used += height + (current.length ? gap : 0)
+    for (let column = 0; column < columns; column += 1) {
+      const month = rowIndex * columns + column + 1
+      if (month <= 12) current.push(month)
+    }
+  })
+  if (current.length) groups.push(current)
+
+  pageGroups.value = groups
+  page.value = Math.min(page.value, Math.max(1, groups.length))
+  renderAll.value = false
+  await nextTick()
+}
+
+function onResize() {
+  window.clearTimeout(resizeTimer)
+  resizeTimer = window.setTimeout(() => void measurePages(), 180)
+}
 
 function prefersReduced() {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches
 }
 
-function scrollToLedger() {
-  const ledger = rowsRef.value
-  if (!ledger) return
-  const headerHeight = document.querySelector<HTMLElement>('.site-header')?.offsetHeight ?? 72
-  const top = ledger.getBoundingClientRect().top + window.scrollY - headerHeight - 12
+function scrollToGrid() {
+  const grid = gridRef.value
+  if (!grid) return
+  const top = grid.getBoundingClientRect().top + window.scrollY - headerHeight() - 12
   window.scrollTo({ top: Math.max(0, top), behavior: prefersReduced() ? 'auto' : 'smooth' })
 }
 
 function changePage(next: number) {
   page.value = next
-  scrollToLedger()
+  scrollToGrid()
 }
 
 async function goToMonth(month: number) {
-  const index = dated.value.findIndex((entry) => entry.month === month)
+  const index = pageGroups.value.findIndex((group) => group.includes(month))
   if (index < 0) return
-  page.value = Math.min(pageCount.value, Math.floor(index / pageSize.value) + 1)
+  page.value = index + 1
   await nextTick()
-  const row = document.getElementById(`month-row-${pad(month)}`)
-  row?.scrollIntoView({ behavior: prefersReduced() ? 'auto' : 'smooth', block: 'start' })
+  document
+    .getElementById(`month-${pad(month)}`)
+    ?.scrollIntoView({ behavior: prefersReduced() ? 'auto' : 'smooth', block: 'start' })
+}
+
+watch(months, () => {
+  if (!loading.value) void measurePages()
+})
+
+/** 翻页条只在月份卡片占据主视口时出现，避免首屏压住导语与月份索引 */
+let scrollFrame = 0
+function updatePagerVisibility() {
+  const grid = gridRef.value
+  if (!grid) {
+    pagerVisible.value = false
+    return
+  }
+  const rect = grid.getBoundingClientRect()
+  pagerVisible.value = rect.top < window.innerHeight * 0.35 && rect.bottom > headerHeight() + 40
+}
+
+function schedulePagerVisibility() {
+  if (scrollFrame) return
+  scrollFrame = requestAnimationFrame(() => {
+    scrollFrame = 0
+    updatePagerVisibility()
+  })
 }
 
 onMounted(async () => {
+  window.addEventListener('resize', onResize)
+  window.addEventListener('orientationchange', onResize)
+  window.addEventListener('scroll', schedulePagerVisibility, { passive: true })
   try {
     characters.value = await api.characters()
   } catch (err) {
@@ -144,6 +222,17 @@ onMounted(async () => {
   } finally {
     loading.value = false
   }
+  await measurePages()
+  updatePagerVisibility()
+  void document.fonts?.ready.then(() => measurePages())
+})
+
+onBeforeUnmount(() => {
+  window.clearTimeout(resizeTimer)
+  cancelAnimationFrame(scrollFrame)
+  window.removeEventListener('resize', onResize)
+  window.removeEventListener('orientationchange', onResize)
+  window.removeEventListener('scroll', schedulePagerVisibility)
 })
 </script>
 
@@ -155,11 +244,11 @@ onMounted(async () => {
         <h1 class="serif">角色日与纪念日</h1>
         <p class="role-days-lede">
           生日活动每年一次，当天会开放专属信件与纪念内容：<strong>求生者称「角色日」，监管者称「纪念日」</strong>。
-          这里按日期把两类记录排成一份全年清单，个人角色不在其列。
+          这里把两类日期按月份合并排开，方便提前查「这个月是谁」。
         </p>
         <p class="role-days-note">
           日期以档案记录为准。宿伞之魂为<span class="accent">农历七月十五</span>，
-          公历日期每年浮动，因此按七月归档并在条目上标注「农历」。
+          公历日期每年浮动，因此归入七月并在条目上标注「农历」。个人角色不在本页。
         </p>
         <p class="role-days-links">
           <RouterLink to="/characters">人物索引 <span aria-hidden="true">→</span></RouterLink>
@@ -185,16 +274,16 @@ onMounted(async () => {
     <template v-else>
       <nav class="month-nav container" aria-label="月份索引">
         <button
-          v-for="month in monthStats"
+          v-for="month in months"
           :key="month.month"
           type="button"
-          :disabled="!month.count"
-          :class="{ 'is-current': month.month === currentMonth, 'is-empty': !month.count }"
+          :disabled="!month.entries.length"
+          :class="{ 'is-current': month.month === currentMonth, 'is-empty': !month.entries.length }"
           @click="goToMonth(month.month)"
         >
           <span class="mono">{{ pad(month.month) }}</span>
           <span class="month-nav__label">{{ month.label }}</span>
-          <span class="month-nav__count">{{ month.count }}</span>
+          <span class="month-nav__count">{{ month.entries.length }}</span>
         </button>
       </nav>
 
@@ -213,61 +302,61 @@ onMounted(async () => {
         </ul>
       </details>
 
-      <section class="container ledger-section">
-        <ol ref="rowsRef" class="day-ledger">
-          <li
-            v-for="entry in pageEntries"
-            :key="entry.character.slug"
-            class="day-row"
-            :class="{
-              'is-start': entry.start,
-              'is-current': entry.month === currentMonth,
-            }"
-            :id="entry.start ? `month-row-${pad(entry.month)}` : undefined"
-          >
-            <RouterLink
-              :to="`/characters/${entry.character.slug}`"
-              class="day-row__link"
-              :title="`${factionOf(entry.character.faction)} · ${roleDayLabel(entry.character.faction)} ${entry.character.birthday ?? ''}`"
-            >
-              <span class="day-row__month">
-                <span v-if="entry.start" class="day-row__month-name serif">
-                  {{ monthNames[entry.month - 1] }}
+      <div ref="gridRef" class="container month-grid">
+        <section
+          v-for="month in visibleMonths"
+          :id="`month-${pad(month.month)}`"
+          :key="month.month"
+          class="month-card"
+          :class="{ 'is-current': month.month === currentMonth, 'is-empty': !month.entries.length }"
+        >
+          <header class="month-card__head">
+            <div class="month-card__title">
+              <span class="mono">{{ pad(month.month) }}</span>
+              <h2 class="serif">{{ month.label }}</h2>
+            </div>
+            <span class="month-card__en mono">{{ month.en }}</span>
+          </header>
+
+          <ul v-if="month.entries.length" class="role-day-list">
+            <li v-for="entry in month.entries" :key="entry.character.slug">
+              <RouterLink
+                :to="`/characters/${entry.character.slug}`"
+                class="role-day"
+                :title="`${factionOf(entry.character.faction)} · ${roleDayLabel(entry.character.faction)} ${entry.character.birthday ?? ''}`"
+              >
+                <span class="role-day__day mono">{{ pad(entry.day) }}</span>
+                <span class="role-day__avatar">
+                  <img
+                    v-if="entry.character.avatar || entry.character.portrait"
+                    :src="entry.character.avatar ?? entry.character.portrait ?? ''"
+                    :alt="entry.character.name"
+                    loading="lazy"
+                  />
+                  <span v-else>{{ entry.character.name.slice(0, 1) }}</span>
                 </span>
-                <span class="day-row__month-no mono" :class="{ 'is-muted': !entry.start }">
-                  {{ pad(entry.month) }}
+                <span class="role-day__name">{{ entry.character.name }}</span>
+                <span v-if="entry.lunar" class="role-day__lunar">农历</span>
+                <span class="role-day__faction" :class="factionClass[entry.character.faction]">
+                  {{ factionOf(entry.character.faction) }}
                 </span>
-              </span>
-              <span class="day-row__day mono">{{ pad(entry.day) }}</span>
-              <span class="day-row__avatar">
-                <img
-                  v-if="entry.character.avatar || entry.character.portrait"
-                  :src="entry.character.avatar ?? entry.character.portrait ?? ''"
-                  :alt="entry.character.name"
-                  loading="lazy"
-                />
-                <span v-else>{{ entry.character.name.slice(0, 1) }}</span>
-              </span>
-              <span class="day-row__name">
-                <span class="day-row__name-text">{{ entry.character.name }}</span>
-                <span v-if="entry.lunar" class="day-row__lunar">农历</span>
-                <span class="day-row__leader" aria-hidden="true" />
-              </span>
-              <span class="day-row__kind" :class="factionClass[entry.character.faction]">
-                {{ roleDayLabel(entry.character.faction) }}
-              </span>
-            </RouterLink>
-          </li>
-        </ol>
-      </section>
+              </RouterLink>
+            </li>
+          </ul>
+
+          <p v-else class="month-card__empty">本月无记录</p>
+        </section>
+      </div>
 
       <ViewportPager
         v-if="pageCount > 1 && pagerVisible"
         :page="page"
         :page-count="pageCount"
-        :page-size="pageSize"
-        :total="dated.length"
-        unit="条"
+        :page-size="pageMonthCount"
+        :start="pageMonthStart"
+        :visible="pageMonthCount"
+        :total="months.length"
+        unit="个月"
         @update:page="changePage"
       />
 
@@ -472,89 +561,96 @@ onMounted(async () => {
   font-size: 16px;
 }
 
-.ledger-section {
-  margin-top: 26px;
+.month-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 24px;
 }
 
-.day-ledger {
-  display: grid;
-  row-gap: 0;
-  margin: 0;
-  padding: 0;
-  list-style: none;
+.month-card {
+  scroll-margin-top: 96px;
+  padding: 16px 18px 18px;
   background: var(--surface);
   border: 1px solid var(--line);
 }
 
-.day-row {
-  height: 58px;
-  border-bottom: 1px solid var(--line);
-  scroll-margin-top: 96px;
+.month-card.is-current {
+  border-color: var(--pine);
+  box-shadow: inset 0 0 0 1px var(--pine);
 }
 
-.day-row:last-child {
-  border-bottom: 0;
+.month-card.is-empty {
+  background: transparent;
 }
 
-.day-row.is-start {
-  border-top: 1px solid var(--line-strong);
-}
-
-.day-row:first-child {
-  border-top: 0;
-}
-
-.day-row.is-current {
-  background: rgba(47, 74, 61, 0.035);
-}
-
-.day-row__link {
-  display: grid;
-  grid-template-columns: 96px 40px 32px minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 12px;
-  height: 100%;
-  padding: 0 16px;
-  transition: background 160ms ease;
-}
-
-.day-row__link:hover {
-  background: var(--surface-raised);
-}
-
-.day-row__month {
+.month-card__head {
   display: flex;
   align-items: baseline;
-  gap: 8px;
-  color: var(--ink);
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line-strong);
 }
 
-.day-row__month-name {
-  font-size: 17px;
-  font-weight: 600;
+.month-card__title {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
 }
 
-.day-row__month-no {
+.month-card__title .mono {
   color: var(--gold);
   font-size: 16px;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.1em;
 }
 
-.day-row__month-no.is-muted {
+.month-card__title h2 {
+  font-size: 24px;
+  line-height: 1.2;
+}
+
+.month-card__en {
   color: var(--faint);
-}
-
-.day-row__day {
-  color: var(--ink-soft);
   font-size: 16px;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.12em;
 }
 
-.day-row__avatar {
+.role-day-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.role-day-list li + li {
+  border-top: 1px solid var(--line);
+}
+
+.role-day {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 0;
+  transition: color 160ms ease;
+}
+
+.role-day:hover {
+  color: var(--pine);
+}
+
+.role-day__day {
+  width: 26px;
+  color: var(--ink);
+  font-size: 16px;
+  letter-spacing: 0.04em;
+}
+
+.role-day__avatar {
   display: grid;
   place-items: center;
   width: 30px;
   height: 30px;
+  flex-shrink: 0;
   border: 1px solid var(--line);
   border-radius: 50%;
   background: var(--paper-deep);
@@ -563,65 +659,55 @@ onMounted(async () => {
   font-size: 16px;
 }
 
-.day-row__avatar img {
+.role-day__avatar img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   object-position: center 12%;
 }
 
-.day-row__name {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-  min-width: 0;
+.role-day__name {
   font-family: var(--font-display);
   font-size: 17px;
   font-weight: 600;
-}
-
-.day-row__name-text {
+  white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
-.day-row__leader {
-  flex: 1;
-  min-width: 24px;
-  margin: 0 10px;
-  border-bottom: 1px dotted var(--line-strong);
-  opacity: 0.6;
-  transform: translateY(-5px);
-}
-
-.day-row__lunar {
+.role-day__lunar {
   padding: 0 6px;
   border: 1px solid var(--gold);
   border-radius: 999px;
   color: #6e552b;
   font-family: var(--font-mono);
   font-size: 16px;
-  font-weight: 400;
-  line-height: 1.5;
+  line-height: 1.6;
   white-space: nowrap;
 }
 
-.day-row__kind {
+.role-day__faction {
+  margin-left: auto;
   color: var(--faint);
   font-size: 16px;
   white-space: nowrap;
 }
 
-.day-row__kind.is-hunter {
+.role-day__faction.is-hunter {
   color: var(--clay);
+}
+
+.month-card__empty {
+  padding: 16px 0 4px;
+  color: var(--faint);
+  font-size: 16px;
 }
 
 .role-days-cta {
   display: flex;
   align-items: center;
   gap: 14px;
-  margin-top: 34px;
+  margin-top: 40px;
   padding-top: 24px;
   border-top: 1px solid var(--line);
   color: var(--muted);
@@ -640,6 +726,10 @@ onMounted(async () => {
   .month-nav {
     grid-template-columns: repeat(6, minmax(0, 1fr));
   }
+
+  .month-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 @media (max-width: 820px) {
@@ -655,38 +745,14 @@ onMounted(async () => {
     padding-bottom: 0;
   }
 
-  .day-row__link {
-    grid-template-columns: 74px 34px 30px minmax(0, 1fr) auto;
-    gap: 8px;
-    padding: 0 12px;
-  }
-
-  .day-row__month {
-    gap: 6px;
-  }
-
-  .day-row__month-name {
-    font-size: 16px;
+  .month-grid {
+    grid-template-columns: 1fr;
   }
 }
 
 @media (max-width: 560px) {
   .month-nav {
     grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-
-  .day-row__link {
-    grid-template-columns: 58px 30px 28px minmax(0, 1fr) auto;
-    gap: 7px;
-    padding: 0 10px;
-  }
-
-  .day-row__month-name {
-    display: none;
-  }
-
-  .day-row__leader {
-    display: none;
   }
 
   .role-days-cta {
