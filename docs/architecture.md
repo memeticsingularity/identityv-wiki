@@ -35,6 +35,7 @@ identityv-wiki/
 │   ├── scripts/
 │   │   ├── import_bwiki.py
 │   │   ├── import_catalog.py
+│   │   ├── import_role_days.py
 │   │   └── build_db.py
 │   └── tests/
 └── frontend/
@@ -54,10 +55,11 @@ identityv-wiki/
 1. `import_bwiki.py` 从 BWIKI 拉取角色列表、角色页、关系网页、立绘缩略图。
 2. 清洗结果写入 `app/data/characters.json` 与 `app/data/portraits/*.webp`。
 3. `import_catalog.py` 从 `分类:时装` / `分类:随身物品` 抓取 3000 余件单件条目（模板 `单时装`、`单随身物品` 等），写入 `app/data/cosmetics.json` 与 `app/data/gallery/<kind>/*.webp` 展示缩略图。
-4. 人工维护 `stories.json`、`insights.json`，通过 `slug` 与角色关联。
-5. `build_db.py` 将四份 JSON 写入 SQLite：`characters`、`relations`、`stories`、`chapters`、`insights`、`cosmetics`；角色页的 `skins` / `accessories` 在导入时按名称与品质与图鉴条目对齐（补齐 slug、图片、描述、备注）。
-6. API 从 SQLite 读取，复杂字段以 JSON 文本存储，响应时反序列化。
-7. 前端启动时拉取 `/api/meta`、页面数据；筛选在客户端完成。
+4. `import_role_days.py` 抓 `<角色>信件` 的年份块与七类角色日奖励分类，写入 `app/data/role_days.json` 与 `app/data/role_day/*.webp`。
+5. 人工维护 `stories.json`、`insights.json`，通过 `slug` 与角色关联。
+6. `build_db.py` 将五份 JSON 写入 SQLite：`characters`、`relations`、`stories`、`chapters`、`insights`、`cosmetics`；角色页的 `skins` / `accessories` 在导入时按名称与品质与图鉴条目对齐（补齐 slug、图片、描述、备注），`role_day_letters` / `role_day_rewards` 按 slug 合并进角色行。
+7. API 从 SQLite 读取，复杂字段以 JSON 文本存储，响应时反序列化。
+8. 前端启动时拉取 `/api/meta`、页面数据；筛选在客户端完成。
 
 ## 4. API 约定
 

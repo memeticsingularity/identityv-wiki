@@ -44,7 +44,7 @@ npm install
 npm run dev
 ```
 
-打开 <http://127.0.0.1:5173>。Vite 会把 `/api`、`/portraits`、`/avatars`、`/gallery-assets` 代理到 `8000`。
+打开 <http://127.0.0.1:5173>。Vite 会把 `/api`、`/portraits`、`/avatars`、`/gallery-assets`、`/role-day-assets` 代理到 `8000`。
 
 生产构建：
 
@@ -60,10 +60,11 @@ npm run build
 cd backend
 python scripts/import_bwiki.py     # 使用本地缓存；--refresh 强制回源
 python scripts/import_catalog.py   # 时装 / 随身物品图鉴与缩略图
+python scripts/import_role_days.py # 角色日信件正文与每年奖励图标
 python scripts/build_db.py
 ```
 
-`import_bwiki.py` 会抓取角色页、关系网页与 760px 立绘，写入 `backend/app/data/`；`stories.json` 与 `insights.json` 是人工维护内容，不会被覆盖。`import_catalog.py` 从 BWIKI 的 `分类:时装` / `分类:随身物品` 抓取单件条目，写入 `cosmetics.json` 与 `app/data/gallery/`（260px WebP 缩略图）。
+`import_bwiki.py` 会抓取角色页、关系网页与 760px 立绘，写入 `backend/app/data/`；`stories.json` 与 `insights.json` 是人工维护内容，不会被覆盖。`import_catalog.py` 从 BWIKI 的 `分类:时装` / `分类:随身物品` 抓取单件条目，写入 `cosmetics.json` 与 `app/data/gallery/`（260px WebP 缩略图）。`import_role_days.py` 抓 `<角色>信件` 页面与七类角色日奖励分类，写入 `role_days.json` 与 `app/data/role_day/`。
 
 ## 图片与大文件
 
