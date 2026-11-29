@@ -1,4 +1,4 @@
-﻿<script setup lang="ts">
+<script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import {
@@ -10,7 +10,7 @@ import {
   Sparkles,
 } from 'lucide-vue-next'
 import { api } from '../api'
-import type { CharacterDetail } from '../types'
+import type { CharacterDetail, RoleDayLetter, RoleDayReward } from '../types'
 import TableOfContents from '../components/TableOfContents.vue'
 import { difficultyMarks, factionClass, factionLabel, pad, splitParagraphs } from '../lib/format'
 
@@ -73,7 +73,13 @@ const tocItems = computed(() => {
   if (character.value?.skins.length || character.value?.accessories.length) {
     items.push({ id: 'gallery', label: '时装与物品' })
   }
-  if (character.value?.role_days.length) items.push({ id: 'role-days', label: '角色日' })
+  if (
+    character.value?.role_days.length ||
+    character.value?.role_day_letters.length ||
+    character.value?.role_day_rewards.length
+  ) {
+    items.push({ id: 'role-days', label: '角色日' })
+  }
   return items
 })
 
@@ -95,6 +101,52 @@ function groupByQuality<T extends { name: string; quality: string }>(items: T[])
 
 const skinGroups = computed(() => groupByQuality(character.value?.skins ?? []))
 const accessoryGroups = computed(() => groupByQuality(character.value?.accessories ?? []))
+
+interface RoleDayYear {
+  index: number
+  year: number | null
+  letter: RoleDayLetter | null
+  reward: RoleDayReward | null
+}
+
+const roleDayYears = computed<RoleDayYear[]>(() => {
+  if (!character.value) return []
+  const map = new Map<number, RoleDayYear>()
+  character.value.role_day_letters.forEach((letter, position) => {
+    const index = letter.index || position + 1
+    const entry = map.get(index) ?? { index, year: null, letter: null, reward: null }
+    entry.letter = letter
+    entry.year = letter.year
+    map.set(index, entry)
+  })
+  character.value.role_day_rewards.forEach((reward) => {
+    const entry = map.get(reward.index) ?? {
+      index: reward.index,
+      year: null,
+      letter: null,
+      reward: null,
+    }
+    entry.reward = reward
+    map.set(reward.index, entry)
+  })
+  return [...map.values()].sort((a, b) => a.index - b.index)
+})
+
+const activeYear = ref(0)
+
+const currentRoleDay = computed(
+  () => roleDayYears.value.find((entry) => entry.index === activeYear.value) ?? null,
+)
+
+watch(roleDayYears, (years) => {
+  if (!years.length) {
+    activeYear.value = 0
+    return
+  }
+  if (!years.some((entry) => entry.index === activeYear.value)) {
+    activeYear.value = years[years.length - 1].index
+  }
+})
 
 function scrollTo(id: string) {
   activeSection.value = id
@@ -535,12 +587,80 @@ onBeforeUnmount(() => sectionObserver?.disconnect())
           </p>
         </section>
 
-        <section v-if="character.role_days.length" id="role-days" class="role-days-section">
+        <section
+          v-if="roleDayYears.length || character.role_days.length"
+          id="role-days"
+          class="role-days-section"
+        >
           <div class="block-head">
             <span class="section-index">06 / LETTERS</span>
             <h2 class="serif">角色日</h2>
+            <p>
+              每年角色日会留下一封信和一件活动奖励。信件正文与当年奖励图标来自 BWIKI 对应年份条目；
+              年份按活动顺序排列，括号内是信件落款年份。
+            </p>
           </div>
-          <div class="role-day-grid">
+
+          <template v-if="roleDayYears.length">
+            <div class="role-day-tabs" role="tablist" aria-label="角色日年份">
+              <button
+                v-for="entry in roleDayYears"
+                :key="entry.index"
+                type="button"
+                role="tab"
+                :aria-selected="activeYear === entry.index"
+                :class="{ 'is-active': activeYear === entry.index }"
+                @click="activeYear = entry.index"
+              >
+                <span class="role-day-tabs__index">第 {{ entry.index }} 年</span>
+                <span class="role-day-tabs__meta mono">{{ entry.year || '奖励' }}</span>
+              </button>
+            </div>
+
+            <div v-if="currentRoleDay" class="role-day-panel">
+              <div class="role-day-letters">
+                <article
+                  v-for="(letter, letterIndex) in currentRoleDay.letter?.items ?? []"
+                  :key="letterIndex"
+                  class="letter-card"
+                >
+                  <div class="letter-card__head">
+                    <span class="mono">
+                      {{ currentRoleDay.year }} · 第 {{ currentRoleDay.index }} 年
+                    </span>
+                    <h3 class="serif">{{ letter.title }}</h3>
+                  </div>
+                  <p class="letter-card__body">{{ letter.body }}</p>
+                </article>
+                <p v-if="!currentRoleDay.letter" class="muted">
+                  该年份的信件正文尚未收录。
+                </p>
+              </div>
+
+              <aside class="reward-card">
+                <span class="eyebrow">YEAR REWARD</span>
+                <div class="reward-card__figure">
+                  <img
+                    v-if="currentRoleDay.reward?.icon"
+                    :src="currentRoleDay.reward.icon"
+                    :alt="`${currentRoleDay.reward.type} ${currentRoleDay.reward.name}`"
+                    loading="lazy"
+                  />
+                  <span v-else class="reward-card__empty">图标待补</span>
+                </div>
+                <template v-if="currentRoleDay.reward">
+                  <span class="tag">{{ currentRoleDay.reward.type }}</span>
+                  <strong class="reward-card__name">{{ currentRoleDay.reward.name }}</strong>
+                  <p v-if="currentRoleDay.reward.obtain" class="reward-card__obtain">
+                    {{ currentRoleDay.reward.obtain }}
+                  </p>
+                </template>
+                <p v-else class="muted reward-card__obtain">该年份奖励尚未收录。</p>
+              </aside>
+            </div>
+          </template>
+
+          <div v-else class="role-day-grid">
             <article v-for="day in character.role_days" :key="day.title" class="role-day-card">
               <span class="mono">LETTER</span>
               <h3 class="serif">{{ day.title }}</h3>
@@ -1151,6 +1271,138 @@ onBeforeUnmount(() => sectionObserver?.disconnect())
   padding: 28px 0;
 }
 
+.role-day-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+.role-day-tabs button {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 7px 14px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.5;
+  text-align: left;
+  transition: border-color 150ms ease, background 150ms ease, color 150ms ease;
+}
+
+.role-day-tabs button:hover {
+  border-color: var(--line-strong);
+  color: var(--ink);
+}
+
+.role-day-tabs button.is-active {
+  border-color: var(--pine);
+  background: var(--pine-soft);
+  color: var(--pine);
+}
+
+.role-day-tabs__meta {
+  color: var(--faint);
+  font-size: 16px;
+  letter-spacing: 0.04em;
+}
+
+.role-day-tabs button.is-active .role-day-tabs__meta {
+  color: var(--pine);
+}
+
+.role-day-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 248px;
+  gap: 32px;
+  align-items: start;
+  margin-top: 26px;
+}
+
+.role-day-letters {
+  min-width: 0;
+  border-top: 1px solid var(--line);
+}
+
+.letter-card {
+  padding: 24px 0 26px;
+  border-bottom: 1px solid var(--line);
+}
+
+.letter-card__head .mono {
+  color: var(--gold);
+  font-size: 16px;
+  letter-spacing: 0.08em;
+}
+
+.letter-card__head h3 {
+  margin-top: 7px;
+  font-size: 24px;
+  line-height: 1.4;
+}
+
+.letter-card__body {
+  max-width: 60ch;
+  margin-top: 14px;
+  color: var(--ink-soft);
+  font-size: 16px;
+  line-height: 2;
+  white-space: pre-line;
+}
+
+.reward-card {
+  position: sticky;
+  top: 140px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 18px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+
+.reward-card .eyebrow {
+  color: var(--faint);
+}
+
+.reward-card__figure {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  margin: 4px 0 6px;
+  background: linear-gradient(180deg, #f0ece1 0%, #e7e0d2 100%);
+  border: 1px solid var(--line);
+}
+
+.reward-card__figure img {
+  width: min(120px, 70%);
+  height: auto;
+  object-fit: contain;
+}
+
+.reward-card__empty {
+  color: var(--line-strong);
+  font-family: var(--font-mono);
+  font-size: 16px;
+  letter-spacing: 0.06em;
+}
+
+.reward-card__name {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.reward-card__obtain {
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.75;
+}
+
 .role-day-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1530,6 +1782,30 @@ onBeforeUnmount(() => sectionObserver?.disconnect())
 
   .fact-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .role-day-panel {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  .reward-card {
+    position: static;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 18px;
+  }
+
+  .reward-card__figure {
+    width: 96px;
+    aspect-ratio: 1;
+    margin: 0;
+    flex-shrink: 0;
+  }
+
+  .reward-card__figure img {
+    width: 72px;
   }
 }
 

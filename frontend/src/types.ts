@@ -41,6 +41,25 @@ export interface GalleryEntry {
   price?: string | null
 }
 
+export interface RoleDayLetterItem {
+  title: string
+  body: string
+}
+
+export interface RoleDayLetter {
+  year: number
+  index: number
+  items: RoleDayLetterItem[]
+}
+
+export interface RoleDayReward {
+  index: number
+  type: string
+  name: string
+  obtain?: string | null
+  icon?: string | null
+}
+
 export interface CharacterDetail extends CharacterSummary {
   source_name?: string | null
   release_date?: string | null
@@ -56,6 +75,8 @@ export interface CharacterDetail extends CharacterSummary {
   }[]
   profile: Record<string, string>
   role_days: { title: string; content: string }[]
+  role_day_letters: RoleDayLetter[]
+  role_day_rewards: RoleDayReward[]
   relations: Relation[]
   diary?: string | null
   voice: Record<string, string>
