@@ -1,0 +1,90 @@
+<script setup lang="ts">
+import { computed, ref } from 'vue'
+import { Search } from 'lucide-vue-next'
+import type { CharacterSummary } from '../types'
+import { factionClass, factionLabel, pad } from '../lib/format'
+
+const props = withDefaults(
+  defineProps<{
+    character: CharacterSummary
+    index?: number
+    size?: 'default' | 'compact'
+  }>(),
+  { index: 0, size: 'default' },
+)
+
+const imageFailed = ref(false)
+const imageSrc = computed(() => props.character.portrait ?? '')
+</script>
+
+<template>
+  <RouterLink
+    :to="`/characters/${character.slug}`"
+    class="character-card"
+    :class="{ 'is-compact': size === 'compact' }"
+  >
+    <div class="character-card__visual">
+      <span class="character-card__faction tag" :class="factionClass[character.faction]">
+        {{ factionLabel[character.faction] }}
+      </span>
+      <span class="character-card__num">{{ pad(index || character.sort_order, 3) }}</span>
+      <img
+        v-if="imageSrc && !imageFailed"
+        class="character-card__portrait"
+        :src="imageSrc"
+        :alt="`${character.name}立绘`"
+        loading="lazy"
+        @error="imageFailed = true"
+      />
+      <div v-else class="portrait-fallback">
+        <Search :size="22" :stroke-width="1" />
+        <span>PORTRAIT PENDING</span>
+      </div>
+    </div>
+    <div class="character-card__body">
+      <div class="character-card__name">
+        {{ character.name }}
+        <span v-if="character.difficulty" class="difficulty">{{ character.difficulty.toFixed(1) }}</span>
+      </div>
+      <p class="character-card__full">{{ character.full_name || '身份待考' }}</p>
+      <div class="character-card__roles">
+        <span v-for="role in character.roles.slice(0, 2)" :key="role" class="tag">{{ role }}</span>
+      </div>
+    </div>
+  </RouterLink>
+</template>
+
+<style scoped>
+.difficulty {
+  margin-left: auto;
+  color: var(--faint);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 400;
+}
+
+.portrait-fallback {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  color: var(--line-strong);
+}
+
+.portrait-fallback span {
+  font-family: var(--font-mono);
+  font-size: 8px;
+  letter-spacing: 0.16em;
+}
+
+.is-compact .character-card__body {
+  padding: 12px 13px 14px;
+}
+
+.is-compact .character-card__name {
+  font-size: 17px;
+}
+</style>
