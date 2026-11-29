@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import {
   ArrowLeft,
@@ -153,25 +153,27 @@ function scrollTo(id: string) {
   document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 }
 
-let sectionObserver: IntersectionObserver | null = null
+let scrollFrame = 0
 
-function observeSections() {
-  sectionObserver?.disconnect()
-  if (typeof IntersectionObserver === 'undefined') return
-  const ids = tocItems.value.map((item) => item.id)
-  sectionObserver = new IntersectionObserver(
-    (entries) => {
-      const visible = entries
-        .filter((entry) => entry.isIntersecting)
-        .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)
-      if (visible.length) activeSection.value = visible[0].target.id
-    },
-    { rootMargin: '-150px 0px -55% 0px', threshold: 0 },
-  )
-  for (const id of ids) {
-    const element = document.getElementById(id)
-    if (element) sectionObserver.observe(element)
+/** 以「章节标题越过吸顶栏」为准更新当前章节，比 IntersectionObserver 更贴近阅读位置 */
+function updateActiveSection() {
+  const marker = 190
+  let current = tocItems.value[0]?.id ?? 'profile'
+  for (const item of tocItems.value) {
+    const element = document.getElementById(item.id)
+    if (element && element.getBoundingClientRect().top <= marker) {
+      current = item.id
+    }
   }
+  activeSection.value = current
+}
+
+function onScroll() {
+  if (scrollFrame) return
+  scrollFrame = requestAnimationFrame(() => {
+    scrollFrame = 0
+    updateActiveSection()
+  })
 }
 
 async function loadCharacter(slug: string) {
@@ -187,7 +189,7 @@ async function loadCharacter(slug: string) {
   } finally {
     loading.value = false
     await nextTick()
-    observeSections()
+    updateActiveSection()
     window.scrollTo({ top: 0 })
   }
 }
@@ -198,7 +200,11 @@ watch(
   { immediate: true },
 )
 
-onBeforeUnmount(() => sectionObserver?.disconnect())
+onMounted(() => window.addEventListener('scroll', onScroll, { passive: true }))
+onBeforeUnmount(() => {
+  window.removeEventListener('scroll', onScroll)
+  cancelAnimationFrame(scrollFrame)
+})
 </script>
 
 <template>
@@ -290,10 +296,10 @@ onBeforeUnmount(() => sectionObserver?.disconnect())
     <div class="container character-body">
       <main class="character-main">
         <section id="profile" class="profile-section">
-          <div class="block-head">
+          <header class="section-bar">
             <span class="section-index">01 / PROFILE</span>
             <h2 class="serif">人物侧写</h2>
-          </div>
+          </header>
           <div class="prose story-prose">
             <p v-for="(paragraph, index) in storyParagraphs" :key="index">{{ paragraph }}</p>
             <p v-if="!storyParagraphs.length" class="muted">该角色的官方介绍尚未收录。</p>
@@ -369,11 +375,13 @@ onBeforeUnmount(() => sectionObserver?.disconnect())
         </section>
 
         <section v-if="character.deductions.length" id="deductions" class="deductions-section">
-          <div class="block-head">
+          <header class="section-bar">
             <span class="section-index">02 / DEDUCTION</span>
             <h2 class="serif">推演</h2>
-            <p>推演不是官方结论，而是角色在游戏规则下被要求完成的叙述。结论与目标同样值得阅读。</p>
-          </div>
+          </header>
+          <p class="section-lede">
+            推演不是官方结论，而是角色在游戏规则下被要求完成的叙述。结论与目标同样值得阅读。
+          </p>
           <div class="deduction-list">
             <details
               v-for="deduction in character.deductions"
@@ -395,11 +403,13 @@ onBeforeUnmount(() => sectionObserver?.disconnect())
         </section>
 
         <section id="relations" class="relations-section">
-          <div class="block-head">
+          <header class="section-bar">
             <span class="section-index">03 / RELATIONS</span>
             <h2 class="serif">关系网</h2>
-            <p>关系方向来自游戏内「事件推理」。箭头表示文本中的行为方向，不代表价值判断。</p>
-          </div>
+          </header>
+          <p class="section-lede">
+            关系方向来自游戏内「事件推理」。箭头表示文本中的行为方向，不代表价值判断。
+          </p>
           <div v-if="character.relations.length" class="relation-list">
             <article v-for="(relation, index) in character.relations" :key="index" class="relation-row">
               <div class="relation-people">
@@ -449,11 +459,13 @@ onBeforeUnmount(() => sectionObserver?.disconnect())
         </section>
 
         <section id="chapters" class="chapters-section">
-          <div class="block-head">
+          <header class="section-bar">
             <span class="section-index">04 / APPEARANCES</span>
             <h2 class="serif">登场章节</h2>
-            <p>按时间线排列。点击进入章节，查看该角色所在的事件与证据。</p>
-          </div>
+          </header>
+          <p class="section-lede">
+            按时间线排列。点击进入章节，查看该角色所在的事件与证据。
+          </p>
           <div v-if="character.chapters.length" class="appearance-list">
             <RouterLink
               v-for="chapter in character.chapters"
@@ -478,18 +490,18 @@ onBeforeUnmount(() => sectionObserver?.disconnect())
           id="gallery"
           class="gallery-section"
         >
-          <div class="block-head">
+          <header class="section-bar">
             <span class="section-index">05 / GALLERY</span>
             <h2 class="serif">时装与随身物品</h2>
-            <p>
-              图片、具体描述与备注来自 BWIKI 对应条目；本站只保留展示用缩略图。
-              点击任意一件可打开完整图鉴，查看获取方式与同系列条目。
-            </p>
-            <RouterLink :to="`/gallery?character=${character.slug}`" class="gallery-more">
-              在时装图鉴中查看 {{ character.name }} 的全部藏品
-              <ArrowUpRight :size="14" />
-            </RouterLink>
-          </div>
+          </header>
+          <p class="section-lede">
+            图片、具体描述与备注来自 BWIKI 对应条目；本站只保留展示用缩略图。
+            点击任意一件可打开完整图鉴，查看获取方式与同系列条目。
+          </p>
+          <RouterLink :to="`/gallery?character=${character.slug}`" class="gallery-more">
+            在时装图鉴中查看 {{ character.name }} 的全部藏品
+            <ArrowUpRight :size="14" />
+          </RouterLink>
 
           <div class="gallery-columns">
             <div v-if="skinGroups.length" class="gallery-column">
@@ -592,14 +604,14 @@ onBeforeUnmount(() => sectionObserver?.disconnect())
           id="role-days"
           class="role-days-section"
         >
-          <div class="block-head">
+          <header class="section-bar">
             <span class="section-index">06 / LETTERS</span>
             <h2 class="serif">角色日</h2>
-            <p>
-              每年角色日会留下一封信和一件活动奖励。信件正文与当年奖励图标来自 BWIKI 对应年份条目；
-              年份按活动顺序排列，括号内是信件落款年份。
-            </p>
-          </div>
+          </header>
+          <p class="section-lede">
+            每年角色日会留下一封信和一件活动奖励。信件正文与当年奖励图标来自 BWIKI 对应年份条目；
+            年份按活动顺序排列，括号内是信件落款年份。
+          </p>
 
           <template v-if="roleDayYears.length">
             <div class="role-day-tabs" role="tablist" aria-label="角色日年份">
@@ -925,19 +937,32 @@ onBeforeUnmount(() => sectionObserver?.disconnect())
   border-bottom: 0;
 }
 
-.block-head {
-  margin-bottom: 28px;
+.section-bar {
+  position: sticky;
+  top: 126px;
+  z-index: 14;
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  margin-inline: -2px;
+  padding: 12px 2px 10px;
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
 }
 
-.block-head h2 {
-  margin-top: 12px;
-  font-size: clamp(28px, 3vw, 38px);
-  line-height: 1.25;
+.section-bar .section-index {
+  margin-bottom: 0;
+  flex-shrink: 0;
 }
 
-.block-head > p {
+.section-bar h2 {
+  font-size: clamp(26px, 2.8vw, 34px);
+  line-height: 1.2;
+}
+
+.section-lede {
   max-width: 620px;
-  margin-top: 10px;
+  margin: 14px 0 28px;
   color: var(--muted);
   font-size: 16px;
   line-height: 1.85;
@@ -1812,6 +1837,20 @@ onBeforeUnmount(() => sectionObserver?.disconnect())
 @media (max-width: 640px) {
   .section-nav {
     top: 62px;
+  }
+
+  .section-bar {
+    top: 116px;
+    gap: 10px;
+  }
+
+  .section-bar h2 {
+    font-size: 24px;
+  }
+
+  .section-bar .section-index {
+    font-size: 16px;
+    letter-spacing: 0.1em;
   }
 
   .section-nav__inner {
