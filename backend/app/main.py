@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import mimetypes
 from contextlib import asynccontextmanager
 from pathlib import Path
 
@@ -12,6 +13,8 @@ from fastapi.staticfiles import StaticFiles
 from app.db import DATA_DIR, DB_PATH, connect
 from app.routers import characters, graph, insights, meta, search, stories
 from app.seed import build_database
+
+mimetypes.add_type("image/webp", ".webp")
 
 FRONTEND_DIST = Path(__file__).resolve().parents[2] / "frontend" / "dist"
 
