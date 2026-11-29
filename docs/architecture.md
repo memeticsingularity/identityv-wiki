@@ -34,6 +34,7 @@ identityv-wiki/
 │   │   └── data/              # JSON 快照 + portraits + wiki.sqlite3
 │   ├── scripts/
 │   │   ├── import_bwiki.py
+│   │   ├── import_catalog.py
 │   │   └── build_db.py
 │   └── tests/
 └── frontend/
@@ -52,10 +53,11 @@ identityv-wiki/
 
 1. `import_bwiki.py` 从 BWIKI 拉取角色列表、角色页、关系网页、立绘缩略图。
 2. 清洗结果写入 `app/data/characters.json` 与 `app/data/portraits/*.webp`。
-3. 人工维护 `stories.json`、`insights.json`，通过 `slug` 与角色关联。
-4. `build_db.py` 将三份 JSON 写入 SQLite：`characters`、`relations`、`stories`、`chapters`、`insights`。
-5. API 从 SQLite 读取，复杂字段以 JSON 文本存储，响应时反序列化。
-6. 前端启动时拉取 `/api/meta`、页面数据；筛选在客户端完成。
+3. `import_catalog.py` 从 `分类:时装` / `分类:随身物品` 抓取 3000 余件单件条目（模板 `单时装`、`单随身物品` 等），写入 `app/data/cosmetics.json` 与 `app/data/gallery/<kind>/*.webp` 展示缩略图。
+4. 人工维护 `stories.json`、`insights.json`，通过 `slug` 与角色关联。
+5. `build_db.py` 将四份 JSON 写入 SQLite：`characters`、`relations`、`stories`、`chapters`、`insights`、`cosmetics`；角色页的 `skins` / `accessories` 在导入时按名称与品质与图鉴条目对齐（补齐 slug、图片、描述、备注）。
+6. API 从 SQLite 读取，复杂字段以 JSON 文本存储，响应时反序列化。
+7. 前端启动时拉取 `/api/meta`、页面数据；筛选在客户端完成。
 
 ## 4. API 约定
 
@@ -73,11 +75,13 @@ Base：`/api`
 | GET | `/insights` | 分析专题列表 |
 | GET | `/insights/{slug}` | 专题详情 |
 | GET | `/graph` | 节点与边；支持 `faction` 过滤 |
-| GET | `/search?q=` | 跨角色/章节/专题聚合搜索 |
+| GET | `/cosmetics` | 时装与随身物品图鉴；支持 `kind/quality/character/limited/series/season/q/sort` |
+| GET | `/cosmetics/{slug}` | 单件藏品详情（含相关条目与所属角色） |
+| GET | `/search?q=` | 跨角色/章节/专题/图鉴聚合搜索 |
 
 错误统一为 `{ "detail": "..." }`；所有列表响应带轻量分页字段（MVP 默认全量）。
 
-列表页的分页在客户端完成：API 返回全量快照，`useViewportPagination` 按视口高度与栅格列数算出每页条数，只把当前页渲染进 DOM。因此不需要新增 `page` 查询参数，接口契约不变。
+列表页的分页在客户端完成：API 返回全量快照，`useViewportPagination` 按视口高度与栅格列数算出每页条数，只把当前页渲染进 DOM。图鉴页藏品量大（3000+），改用「加载更多」每次追加 48 条，避免 100 多页翻页；筛选与搜索仍在客户端完成，接口契约不变。
 
 ## 5. 部署形态
 

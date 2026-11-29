@@ -15,6 +15,7 @@ frontend/.vite/
 *.tsbuildinfo
 
 # Local scratch
+.idea/
 backend/scripts/.cache/
 work/
 tmp/
