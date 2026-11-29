@@ -243,7 +243,7 @@ def parse_traits(text: str) -> list[dict[str, str]]:
     ):
         matches = re.finditer(rf"^\|{pattern}=([^\n]*)", text, flags=re.M)
         for match in matches:
-            name = clean_wiki(match.group(1))
+            name = clean_wiki(match.group(2))
             if name and not any(item["name"] == name for item in traits):
                 traits.append({"name": name, "kind": kind})
     return traits
