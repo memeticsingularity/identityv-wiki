@@ -84,6 +84,25 @@ class Relation(BaseModel):
     model_config = {"extra": "allow"}
 
 
+class RoleDayLetterItem(BaseModel):
+    title: str
+    body: str
+
+
+class RoleDayLetter(BaseModel):
+    year: int
+    index: int = 0
+    items: list[RoleDayLetterItem] = Field(default_factory=list)
+
+
+class RoleDayReward(BaseModel):
+    index: int
+    type: str
+    name: str
+    obtain: str | None = None
+    icon: str | None = None
+
+
 class CharacterDetail(CharacterSummary):
     source_name: str | None = None
     release_date: str | None = None
@@ -94,6 +113,8 @@ class CharacterDetail(CharacterSummary):
     deductions: list[dict[str, Any]] = Field(default_factory=list)
     profile: dict[str, Any] = Field(default_factory=dict)
     role_days: list[dict[str, Any]] = Field(default_factory=list)
+    role_day_letters: list[RoleDayLetter] = Field(default_factory=list)
+    role_day_rewards: list[RoleDayReward] = Field(default_factory=list)
     relations: list[Relation] = Field(default_factory=list)
     diary: str | None = None
     voice: dict[str, str] = Field(default_factory=dict)

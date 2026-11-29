@@ -40,6 +40,8 @@ CREATE TABLE IF NOT EXISTS characters (
     profile TEXT NOT NULL DEFAULT '{}',
     role_days TEXT NOT NULL DEFAULT '[]',
     relations TEXT NOT NULL DEFAULT '[]',
+    role_day_letters TEXT NOT NULL DEFAULT '[]',
+    role_day_rewards TEXT NOT NULL DEFAULT '[]',
     diary TEXT,
     voice TEXT NOT NULL DEFAULT '{}',
     price TEXT,
@@ -135,6 +137,8 @@ CHARACTER_JSON = (
     "deductions",
     "profile",
     "role_days",
+    "role_day_letters",
+    "role_day_rewards",
     "relations",
     "voice",
 )

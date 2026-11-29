@@ -95,5 +95,12 @@ if (DATA_DIR / "gallery").exists():
         name="gallery-assets",
     )
 
+if (DATA_DIR / "role_day").exists():
+    app.mount(
+        "/role-day-assets",
+        StaticFiles(directory=DATA_DIR / "role_day"),
+        name="role-day-assets",
+    )
+
 if FRONTEND_DIST.exists():
     app.mount("/", SPAStaticFiles(directory=FRONTEND_DIST, html=True), name="frontend")

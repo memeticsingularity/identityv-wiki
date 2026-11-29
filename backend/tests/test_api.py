@@ -100,3 +100,19 @@ def test_character_gallery_is_enriched():
     assert any(item.get("description") for item in body["skins"])
     assert any(item.get("slug") for item in body["accessories"])
 
+
+def test_role_day_letters_and_rewards():
+    body = client.get("/api/characters/lu-tou").json()
+    letters = body["role_day_letters"]
+    assert letters
+    first = letters[0]["items"][0]
+    assert first["title"] == "给巴尔克的信"
+    assert "亲爱的巴尔克" in first["body"]
+    assert "黑鼻子" in first["body"]
+
+    rewards = body["role_day_rewards"]
+    assert {item["index"] for item in rewards} >= {1, 7}
+    assert all(item["type"] and item["name"] for item in rewards)
+    assert any(item["icon"] for item in rewards)
+
+

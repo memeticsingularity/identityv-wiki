@@ -126,6 +126,8 @@ class Repository:
                 "deductions": loads(row["deductions"], []),
                 "profile": loads(row["profile"], {}),
                 "role_days": loads(row["role_days"], []),
+                "role_day_letters": loads(row["role_day_letters"], []),
+                "role_day_rewards": loads(row["role_day_rewards"], []),
                 "diary": row["diary"],
                 "voice": loads(row["voice"], {}),
                 "price": row["price"],

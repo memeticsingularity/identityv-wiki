@@ -82,6 +82,12 @@ def build_database(db_path: Path = DB_PATH) -> dict[str, int]:
     insights = load("insights.json")
     meta = load("meta.json")
     cosmetics = load_optional("cosmetics.json")
+    role_day_records = load_optional("role_days.json")
+    role_days_by_slug = {
+        record["slug"]: record
+        for record in role_day_records
+        if isinstance(record, dict) and record.get("slug")
+    }
 
     by_name: dict[str, str] = {}
     for character in characters:
@@ -119,9 +125,10 @@ def build_database(db_path: Path = DB_PATH) -> dict[str, int]:
         INSERT INTO characters (
             slug, name, source_name, full_name, faction, faction_label, roles,
             difficulty, gender, birthday, release_date, portrait, avatar, story, traits,
-            skins, accessories, deductions, profile, role_days, relations, diary, voice, price,
+            skins, accessories, deductions, profile, role_days, role_day_letters,
+            role_day_rewards, relations, diary, voice, price,
             aliases, sort_order, featured
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         """,
         [
             (
@@ -145,6 +152,14 @@ def build_database(db_path: Path = DB_PATH) -> dict[str, int]:
                 json.dumps(c.get("deductions", []), ensure_ascii=False),
                 json.dumps(c.get("profile", {}), ensure_ascii=False),
                 json.dumps(c.get("role_days", []), ensure_ascii=False),
+                json.dumps(
+                    role_days_by_slug.get(c["slug"], {}).get("letters", []),
+                    ensure_ascii=False,
+                ),
+                json.dumps(
+                    role_days_by_slug.get(c["slug"], {}).get("rewards", []),
+                    ensure_ascii=False,
+                ),
                 json.dumps(c.get("relations", []), ensure_ascii=False),
                 c.get("diary"),
                 json.dumps(c.get("voice", {}), ensure_ascii=False),
