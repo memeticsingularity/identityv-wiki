@@ -11,6 +11,7 @@ export interface CharacterSummary {
   gender?: string | null
   birthday?: string | null
   portrait?: string | null
+  avatar?: string | null
   featured: boolean
   sort_order: number
 }

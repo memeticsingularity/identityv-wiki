@@ -203,6 +203,7 @@ onMounted(async () => {
             :key="character.slug"
             :character="character"
             :index="index + 1"
+            variant="portrait"
           />
         </div>
       </div>

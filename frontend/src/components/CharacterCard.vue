@@ -9,19 +9,24 @@ const props = withDefaults(
     character: CharacterSummary
     index?: number
     size?: 'default' | 'compact'
+    variant?: 'avatar' | 'portrait'
   }>(),
-  { index: 0, size: 'default' },
+  { index: 0, size: 'default', variant: 'avatar' },
 )
 
 const imageFailed = ref(false)
-const imageSrc = computed(() => props.character.portrait ?? '')
+const imageSrc = computed(() =>
+  props.variant === 'portrait'
+    ? props.character.portrait ?? props.character.avatar ?? ''
+    : props.character.avatar ?? props.character.portrait ?? '',
+)
 </script>
 
 <template>
   <RouterLink
     :to="`/characters/${character.slug}`"
     class="character-card"
-    :class="{ 'is-compact': size === 'compact' }"
+    :class="{ 'is-compact': size === 'compact', 'is-portrait': variant === 'portrait' }"
   >
     <div class="character-card__visual">
       <span class="character-card__faction tag" :class="factionClass[character.faction]">
@@ -30,9 +35,9 @@ const imageSrc = computed(() => props.character.portrait ?? '')
       <span class="character-card__num">{{ pad(index || character.sort_order, 3) }}</span>
       <img
         v-if="imageSrc && !imageFailed"
-        class="character-card__portrait"
+        class="character-card__portrait character-card__avatar"
         :src="imageSrc"
-        :alt="`${character.name}立绘`"
+        :alt="`${character.name}${variant === 'portrait' ? '立绘' : '头像'}`"
         loading="lazy"
         @error="imageFailed = true"
       />

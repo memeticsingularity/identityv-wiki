@@ -410,7 +410,7 @@ blockquote {
 
 .character-card__visual {
   position: relative;
-  aspect-ratio: 3 / 4;
+  aspect-ratio: 1 / 1;
   background: linear-gradient(180deg, #f2eee4 0%, #e9e3d6 100%);
   overflow: hidden;
 }
@@ -426,21 +426,29 @@ blockquote {
 .character-card__portrait {
   width: 100%;
   height: 100%;
-  object-fit: contain;
-  object-position: center bottom;
-  padding: 14px 10px 0;
+  object-fit: cover;
+  object-position: center 18%;
+  padding: 0;
   transition: transform 360ms var(--ease);
 }
 
+.character-card__avatar {
+  object-fit: cover;
+  object-position: center 18%;
+}
+
 .character-card:hover .character-card__portrait {
-  transform: translateY(-4px);
+  transform: scale(1.035);
 }
 
 .character-card__num {
   position: absolute;
   top: 12px;
   right: 12px;
-  color: rgba(32, 36, 31, 0.42);
+  z-index: 2;
+  padding: 1px 5px;
+  background: rgba(246, 243, 236, 0.82);
+  color: rgba(32, 36, 31, 0.62);
   font-family: var(--font-mono);
   font-size: 16px;
   letter-spacing: 0.1em;
@@ -450,7 +458,22 @@ blockquote {
   position: absolute;
   top: 12px;
   left: 12px;
-  z-index: 1;
+  z-index: 2;
+  background: var(--surface);
+}
+
+.character-card.is-portrait .character-card__visual {
+  aspect-ratio: 3 / 4;
+}
+
+.character-card.is-portrait .character-card__portrait {
+  object-fit: contain;
+  object-position: center bottom;
+  padding: 14px 10px 0;
+}
+
+.character-card.is-portrait:hover .character-card__portrait {
+  transform: translateY(-4px);
 }
 
 .character-card__body {

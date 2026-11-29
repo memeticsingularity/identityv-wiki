@@ -111,7 +111,7 @@ onMounted(async () => {
         <p class="kicker">CHARACTER INDEX · 001—091</p>
         <h1 class="serif">人物索引</h1>
         <p>
-          九十一份档案，按出场顺序排列。立绘、身份、定位与关系都只是入口，
+          九十一份档案，按出场顺序排列。头像、身份、定位与关系都只是入口，
           真正值得读的是他们在章节里做过的选择。
         </p>
       </div>
@@ -491,8 +491,8 @@ onMounted(async () => {
 
 .character-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 18px;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 16px;
 }
 
 .skeleton-line {
@@ -528,6 +528,12 @@ onMounted(async () => {
 
   .filter-right {
     margin-left: 0;
+  }
+}
+
+@media (max-width: 1200px) {
+  .character-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 
