@@ -16,7 +16,7 @@ const heroPortrait = '/portraits/xiao-shuo-jia.webp'
 
 const featuredChapter = computed(() => {
   const all = arcs.value.flatMap((arc) => arc.chapters)
-  return all.find((chapter) => chapter.slug === 'wake-from-memory') ?? all[0] ?? null
+  return all.find((chapter) => chapter.slug === 'yesterday-cage-01') ?? all[0] ?? null
 })
 
 const featuredCharacters = computed(() => {
@@ -141,7 +141,7 @@ onMounted(async () => {
             <h2>本期档案</h2>
           </div>
           <p>
-            重新回到那座秘密书房。一个人喝下重塑记忆的药，终于想起自己曾经也是实验品。
+            暴雨困住主宅。爱丽丝循着「羔羊」的卡片走进东翼，旧日门扉后，是她一直不敢回去的生日会。
           </p>
         </div>
 

@@ -30,7 +30,9 @@ export interface CharacterDetail extends CharacterSummary {
   source_name?: string | null
   release_date?: string | null
   story?: string | null
-  traits: { name: string; kind: string }[]
+  traits: { name: string; kind: string; description?: string }[]
+  skins: { name: string; quality: string }[]
+  accessories: { name: string; quality: string }[]
   deductions: {
     index: number
     title: string

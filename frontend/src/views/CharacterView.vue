@@ -41,6 +41,8 @@ const quickFacts = computed(() => {
     { label: '难度', value: difficultyMarks(character.value.difficulty) },
     { label: '上线', value: character.value.release_date },
     { label: '配音', value: character.value.voice?.cn },
+    { label: '时装', value: `${character.value.skins.length} 件` },
+    { label: '随身物品', value: `${character.value.accessories.length} 件` },
   ]
   return facts.filter((fact) => fact.value)
 })
@@ -76,9 +78,30 @@ const tocItems = computed(() => {
     { id: 'relations', label: '关系网' },
     { id: 'chapters', label: '登场章节' },
   ]
+  if (character.value?.skins.length || character.value?.accessories.length) {
+    items.push({ id: 'gallery', label: '时装与物品' })
+  }
   if (character.value?.role_days.length) items.push({ id: 'role-days', label: '角色日' })
   return items
 })
+
+const QUALITY_ORDER = ['稀世', '奇珍', '独特', '罕见']
+const qualityClass: Record<string, string> = {
+  稀世: 'is-legend',
+  奇珍: 'is-epic',
+  独特: 'is-unique',
+  罕见: 'is-common',
+}
+
+function groupByQuality(items: { name: string; quality: string }[]) {
+  return QUALITY_ORDER.map((quality) => ({
+    quality,
+    items: items.filter((item) => item.quality === quality),
+  })).filter((group) => group.items.length)
+}
+
+const skinGroups = computed(() => groupByQuality(character.value?.skins ?? []))
+const accessoryGroups = computed(() => groupByQuality(character.value?.accessories ?? []))
 
 function scrollTo(id: string) {
   activeSection.value = id
@@ -187,6 +210,7 @@ watch(
             { id: 'deductions', label: '推演' },
             { id: 'relations', label: '关系网' },
             { id: 'chapters', label: '登场章节' },
+            { id: 'gallery', label: '时装与物品' },
             { id: 'role-days', label: '角色日' },
           ]"
           :key="item.id"
@@ -227,9 +251,12 @@ watch(
             <div class="traits-list">
               <div v-for="(trait, index) in character.traits" :key="`${trait.name}-${index}`" class="trait-row">
                 <span class="mono">{{ pad(index + 1) }}</span>
-                <div>
-                  <strong>{{ trait.name }}</strong>
-                  <small>{{ trait.kind }}</small>
+                <div class="trait-body">
+                  <div class="trait-head">
+                    <strong>{{ trait.name }}</strong>
+                    <small>{{ trait.kind }}</small>
+                  </div>
+                  <p v-if="trait.description" class="trait-desc">{{ trait.description }}</p>
                 </div>
                 <Sparkles :size="14" :stroke-width="1.3" />
               </div>
@@ -350,9 +377,71 @@ watch(
           <p v-else class="muted empty-note">该角色暂未进入已整理的主线章节。</p>
         </section>
 
+        <section
+          v-if="character.skins.length || character.accessories.length"
+          id="gallery"
+          class="gallery-section"
+        >
+          <div class="block-head">
+            <span class="section-index">05 / GALLERY</span>
+            <h2 class="serif">时装与随身物品</h2>
+            <p>
+              名称与品质来自 BWIKI 角色图鉴。本站只保留文本索引，不重复托管全部时装图；
+              需要看实物图可前往原始页面。
+            </p>
+          </div>
+
+          <div class="gallery-grid">
+            <div v-if="skinGroups.length" class="gallery-column">
+              <div class="subhead">
+                <h3 class="serif">时装</h3>
+                <span class="mono">{{ character.skins.length }} ENTRIES</span>
+              </div>
+              <div v-for="group in skinGroups" :key="`skin-${group.quality}`" class="gallery-group">
+                <div class="gallery-quality">
+                  <span class="quality-badge" :class="qualityClass[group.quality]">
+                    {{ group.quality }}
+                  </span>
+                  <span class="mono">{{ group.items.length }}</span>
+                </div>
+                <ul class="gallery-items">
+                  <li v-for="item in group.items" :key="item.name">{{ item.name }}</li>
+                </ul>
+              </div>
+            </div>
+
+            <div v-if="accessoryGroups.length" class="gallery-column">
+              <div class="subhead">
+                <h3 class="serif">随身物品</h3>
+                <span class="mono">{{ character.accessories.length }} ENTRIES</span>
+              </div>
+              <div
+                v-for="group in accessoryGroups"
+                :key="`accessory-${group.quality}`"
+                class="gallery-group"
+              >
+                <div class="gallery-quality">
+                  <span class="quality-badge" :class="qualityClass[group.quality]">
+                    {{ group.quality }}
+                  </span>
+                  <span class="mono">{{ group.items.length }}</span>
+                </div>
+                <ul class="gallery-items">
+                  <li v-for="item in group.items" :key="item.name">{{ item.name }}</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <p class="gallery-source">
+            来源：
+            <a :href="sourceUrl" target="_blank" rel="noreferrer">BWIKI · {{ character.source_name }}</a>
+          </p>
+        </section>
+
         <section v-if="character.role_days.length" id="role-days" class="role-days-section">
           <div class="block-head">
-            <span class="section-index">05 / LETTERS</span>
+            <span class="section-index">06 / LETTERS</span>
             <h2 class="serif">角色日</h2>
           </div>
           <div class="role-day-grid">
@@ -767,44 +856,51 @@ watch(
 
 .traits-list {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: 1fr;
   gap: 0;
 }
 
 .trait-row {
   display: grid;
-  grid-template-columns: 24px 1fr 18px;
-  align-items: center;
-  gap: 10px;
-  padding: 12px 12px 12px 0;
+  grid-template-columns: 30px 1fr 18px;
+  align-items: start;
+  gap: 12px;
+  padding: 15px 0;
   border-bottom: 1px solid var(--line);
 }
 
-.trait-row:nth-child(odd) {
-  border-right: 1px solid var(--line);
-}
-
-.trait-row:nth-child(even) {
-  padding-left: 14px;
-}
-
 .trait-row > .mono {
+  padding-top: 2px;
   color: var(--gold);
   font-size: 16px;
 }
 
-.trait-row strong {
-  display: block;
-  font-size: 16px;
-  font-weight: 500;
+.trait-head {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 9px;
 }
 
-.trait-row small {
+.trait-head strong {
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.trait-head small {
   color: var(--faint);
   font-size: 16px;
 }
 
+.trait-desc {
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.85;
+}
+
 .trait-row svg {
+  margin-top: 4px;
   color: var(--line-strong);
 }
 
@@ -1054,6 +1150,94 @@ watch(
   line-height: 1.8;
 }
 
+.gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 44px;
+}
+
+.gallery-column {
+  min-width: 0;
+  padding-top: 14px;
+  border-top: 1px solid var(--line-strong);
+}
+
+.gallery-group {
+  margin-top: 20px;
+}
+
+.gallery-quality {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.gallery-quality .mono {
+  color: var(--faint);
+}
+
+.quality-badge {
+  display: inline-flex;
+  padding: 2px 0;
+  border-bottom: 2px solid var(--line-strong);
+  font-family: var(--font-mono);
+  font-size: 16px;
+  letter-spacing: 0.08em;
+}
+
+.quality-badge.is-legend {
+  color: #8a6428;
+  border-color: var(--gold);
+}
+
+.quality-badge.is-epic {
+  color: var(--clay);
+  border-color: var(--clay);
+}
+
+.quality-badge.is-unique {
+  color: var(--pine);
+  border-color: var(--pine);
+}
+
+.quality-badge.is-common {
+  color: var(--muted);
+  border-color: var(--line-strong);
+}
+
+.gallery-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gallery-items li {
+  padding: 3px 9px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink-soft);
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+.gallery-source {
+  margin-top: 26px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  color: var(--faint);
+  font-size: 16px;
+}
+
+.gallery-source a {
+  color: var(--pine);
+  border-bottom: 1px solid var(--line-strong);
+}
+
 .character-aside {
   position: relative;
 }
@@ -1269,17 +1453,9 @@ watch(
   }
 
   .profile-grid,
-  .traits-list,
-  .role-day-grid {
+  .role-day-grid,
+  .gallery-grid {
     grid-template-columns: 1fr;
-  }
-
-  .trait-row:nth-child(odd) {
-    border-right: 0;
-  }
-
-  .trait-row:nth-child(even) {
-    padding-left: 0;
   }
 
   .relation-row {

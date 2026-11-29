@@ -1,6 +1,12 @@
 <script setup lang="ts">
+import { onMounted, ref } from 'vue'
 import { ArrowUpRight, Database, HeartHandshake, ShieldCheck } from 'lucide-vue-next'
+import { api } from '../api'
+import type { Meta } from '../types'
 import TableOfContents from '../components/TableOfContents.vue'
+
+const meta = ref<Meta | null>(null)
+const snapshot = ref('2026.11.29')
 
 const tocItems = [
   { id: 'why', label: '为什么另做一个页面' },
@@ -9,6 +15,17 @@ const tocItems = [
   { id: 'rights', label: '版权与使用边界' },
   { id: 'stack', label: '技术与更新' },
 ]
+
+onMounted(async () => {
+  try {
+    meta.value = await api.meta()
+    if (meta.value.fetched_at) {
+      snapshot.value = meta.value.fetched_at.slice(0, 10).replaceAll('-', '.')
+    }
+  } catch {
+    // Fall back to the committed snapshot label if the API is unavailable.
+  }
+})
 </script>
 
 <template>
@@ -67,7 +84,7 @@ const tocItems = [
             </div>
           </div>
           <p class="source-note">
-            数据快照：2026-11-29。运行时不抓取 BWIKI；若原页面更新，本站需要手动重新导入。
+            数据快照：{{ snapshot }}。运行时不抓取 BWIKI；若原页面更新，本站需要手动重新导入。
           </p>
         </section>
 
@@ -146,11 +163,11 @@ const tocItems = [
         <div class="about-card about-card--plain">
           <span class="eyebrow">SNAPSHOT</span>
           <dl>
-            <div><dt>抓取日期</dt><dd>2026.11.29</dd></div>
-            <div><dt>角色</dt><dd>91</dd></div>
-            <div><dt>主线章节</dt><dd>11</dd></div>
-            <div><dt>分析专题</dt><dd>5</dd></div>
-            <div><dt>立绘</dt><dd>760px WebP</dd></div>
+            <div><dt>抓取日期</dt><dd>{{ snapshot }}</dd></div>
+            <div><dt>角色</dt><dd>{{ meta?.characters ?? 91 }}</dd></div>
+            <div><dt>剧情章节</dt><dd>{{ meta?.chapters ?? 20 }}</dd></div>
+            <div><dt>分析专题</dt><dd>{{ meta?.insights ?? 8 }}</dd></div>
+            <div><dt>立绘</dt><dd>{{ meta?.portraits ?? 89 }} 张 · WebP</dd></div>
           </dl>
         </div>
         <RouterLink to="/stories" class="about-cta">
