@@ -18,7 +18,7 @@ export interface ViewportPaginationOptions {
   minRows?: number
   /** 最多行数，避免超长屏一页塞太多 */
   maxRows?: number
-  /** 额外缓冲行数：让最后一排略低于分页条，滚动即可看全 */
+  /** 额外缓冲行数；默认 0，页内必须完整落在「吸顶栏下沿 — 分页条」之间 */
   bufferRows?: number
 }
 
@@ -69,7 +69,7 @@ export function useViewportPagination(total: Ref<number>, options: ViewportPagin
 
     const minRows = options.minRows ?? 2
     const maxRows = options.maxRows ?? 6
-    const buffer = options.bufferRows ?? 1
+    const buffer = options.bufferRows ?? 0
     const fit = Math.floor((available + gap) / (itemHeight + gap))
     const rows = Math.min(maxRows, Math.max(minRows, fit + buffer))
 

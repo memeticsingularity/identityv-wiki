@@ -20,6 +20,11 @@ const imageSrc = computed(() =>
     ? props.character.portrait ?? props.character.avatar ?? ''
     : props.character.avatar ?? props.character.portrait ?? '',
 )
+
+const roleDay = computed(() => {
+  const value = props.character.birthday?.trim()
+  return value && value !== '暂无' ? value : '待考'
+})
 </script>
 
 <template>
@@ -52,9 +57,10 @@ const imageSrc = computed(() =>
         <span v-if="character.difficulty" class="difficulty">{{ character.difficulty.toFixed(1) }}</span>
       </div>
       <p class="character-card__full">{{ character.full_name || '身份待考' }}</p>
-      <div class="character-card__roles">
-        <span v-for="role in character.roles.slice(0, 2)" :key="role" class="tag">{{ role }}</span>
-      </div>
+      <p class="character-card__day">
+        <span class="character-card__day-label">角色日</span>
+        <span class="character-card__day-value mono">{{ roleDay }}</span>
+      </p>
     </div>
   </RouterLink>
 </template>

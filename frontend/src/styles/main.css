@@ -482,7 +482,7 @@ body.has-viewport-pager {
 }
 
 .character-card__body {
-  padding: 15px 16px 17px;
+  padding: 12px 14px 13px;
   border-top: 1px solid var(--line);
 }
 
@@ -491,28 +491,39 @@ body.has-viewport-pager {
   align-items: baseline;
   gap: 8px;
   font-family: var(--font-display);
-  font-size: 19px;
+  font-size: 18px;
   font-weight: 600;
-  line-height: 1.3;
+  line-height: 1.25;
 }
 
 .character-card__full {
-  margin-top: 4px;
+  margin-top: 2px;
   color: var(--muted);
   font-size: 16px;
-  line-height: 1.5;
+  line-height: 1.45;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.character-card__roles {
+.character-card__day {
   display: flex;
-  flex-wrap: wrap;
-  gap: 5px;
-  margin-top: 10px;
+  align-items: baseline;
+  gap: 7px;
+  margin-top: 7px;
+  font-size: 16px;
+  line-height: 1.4;
 }
 
-.character-card__roles .tag {
-  min-height: 21px;
-  padding: 1px 7px;
+.character-card__day-label {
+  color: var(--faint);
+  font-family: var(--font-mono);
+  font-size: 16px;
+  letter-spacing: 0.08em;
+}
+
+.character-card__day-value {
+  color: var(--ink-soft);
   font-size: 16px;
 }
 
