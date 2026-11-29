@@ -95,9 +95,9 @@ class Repository:
             like = f"%{q.strip()}%"
             clauses.append(
                 "(name LIKE ? OR full_name LIKE ? OR source_name LIKE ? OR "
-                "aliases LIKE ? OR story LIKE ? OR roles LIKE ?)"
+                "aliases LIKE ? OR story LIKE ? OR roles LIKE ? OR skins LIKE ? OR accessories LIKE ?)"
             )
-            params.extend([like] * 6)
+            params.extend([like] * 8)
         where = f"WHERE {' AND '.join(clauses)}" if clauses else ""
         order = {
             "name": "name COLLATE NOCASE",
@@ -337,9 +337,10 @@ class Repository:
             """
             SELECT * FROM characters
             WHERE name LIKE ? OR full_name LIKE ? OR aliases LIKE ? OR story LIKE ?
+               OR skins LIKE ? OR accessories LIKE ?
             ORDER BY featured DESC, sort_order LIMIT ?
             """,
-            (like, like, like, like, limit),
+            (like, like, like, like, like, like, limit),
         ).fetchall()
         for row in rows:
             hits.append(
@@ -354,10 +355,10 @@ class Repository:
         rows = self.conn.execute(
             """
             SELECT * FROM chapters
-            WHERE title LIKE ? OR summary LIKE ? OR beats LIKE ? OR analysis LIKE ?
+            WHERE title LIKE ? OR arc_title LIKE ? OR summary LIKE ? OR beats LIKE ? OR analysis LIKE ?
             ORDER BY arc_order, chapter_order LIMIT ?
             """,
-            (like, like, like, like, limit),
+            (like, like, like, like, like, limit),
         ).fetchall()
         for row in rows:
             hits.append(
