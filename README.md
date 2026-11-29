@@ -24,9 +24,13 @@
 
 ## 本地运行
 
-需要 Node.js 20+、Python 3.10+。
+需要 Node.js 20+、Python 3.10+，以及 **Git LFS**（立绘等图片以 LFS 指针提交）。
 
 ```powershell
+# 0. 首次克隆后拉取图片
+git lfs install
+git lfs pull
+
 # 1. 后端
 cd backend
 pip install -r requirements.txt
@@ -58,6 +62,12 @@ python scripts/build_db.py
 ```
 
 `import_bwiki.py` 会抓取角色页、关系网页与 760px 立绘，写入 `backend/app/data/`；`stories.json` 与 `insights.json` 是人工维护内容，不会被覆盖。
+
+## 图片与大文件
+
+- 立绘、截图、PSD、压缩包、视频等二进制文件由 **Git LFS** 管理，规则写在 `.gitattributes`。
+- 新增图片后确认 `git lfs ls-files` 能看到对应文件；不要把大文件直接塞进普通 Git 历史。
+- 本仓库已用 `git lfs migrate import` 将历史立绘迁移为 LFS 对象。
 
 ## 文档
 

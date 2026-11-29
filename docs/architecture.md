@@ -82,6 +82,8 @@ Base：`/api`
 - 生产：`npm run build` 产出 `frontend/dist`，由 FastAPI 挂载为静态站点；同一端口提供 `/api`。
 - 也可拆为 Nginx 静态站 + 独立 API，CORS 白名单配置在 `app/config.py`。
 
+图片与其他二进制资产使用 **Git LFS** 管理（规则见 `.gitattributes`）。部署时需要先 `git lfs pull`，否则立绘只会是 130 字节的指针文件。
+
 ## 6. 风险与取舍
 
 | 风险 | 处理 |
