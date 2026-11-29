@@ -249,6 +249,42 @@ def parse_traits(text: str) -> list[dict[str, str]]:
     return traits
 
 
+GALLERY_PATTERN = re.compile(
+    r"^(?P<prefix>.*?)(?P<quality>稀世|奇珍|独特|罕见)品质(?P<kind>时装|随身物品)_(?P<name>.+)\.(?:png|jpg|jpeg)$",
+    flags=re.I,
+)
+QUALITY_ORDER = {"稀世": 0, "奇珍": 1, "独特": 2, "罕见": 3}
+
+
+def parse_gallery(
+    images: list[str], page: str, display: str
+) -> tuple[list[dict[str, str]], list[dict[str, str]]]:
+    """Extract costume/accessory names from the character page's image list."""
+    skins: list[dict[str, str]] = []
+    accessories: list[dict[str, str]] = []
+    seen: set[tuple[str, str, str]] = set()
+    accepted_prefixes = {page, display, display.strip("“”\"'"), page.strip("“”\"'")}
+    for filename in images:
+        match = GALLERY_PATTERN.match(filename)
+        if not match:
+            continue
+        prefix = match.group("prefix").strip()
+        if not any(prefix.startswith(item) for item in accepted_prefixes if item):
+            continue
+        name = match.group("name").strip()
+        quality = match.group("quality")
+        kind = match.group("kind")
+        key = (kind, quality, name)
+        if not name or key in seen:
+            continue
+        seen.add(key)
+        item = {"name": name, "quality": quality}
+        (skins if kind == "时装" else accessories).append(item)
+    skins.sort(key=lambda item: (QUALITY_ORDER.get(item["quality"], 9), item["name"]))
+    accessories.sort(key=lambda item: (QUALITY_ORDER.get(item["quality"], 9), item["name"]))
+    return skins, accessories
+
+
 def parse_deductions(text: str) -> list[dict[str, Any]]:
     items: list[dict[str, Any]] = []
     for index in range(1, 13):
@@ -412,6 +448,7 @@ def main() -> int:
 
     characters = []
     overrides = json.loads((DATA / "character_overrides.json").read_text(encoding="utf-8"))
+    trait_cache: dict[str, str] = {}
     for i, item in enumerate(pages, 1):
         page = item["page"]
         log(f"({i}/{len(pages)}) {page}")
@@ -467,6 +504,28 @@ def main() -> int:
         roles = [value for value in (printouts.get("角色定位") or []) if value]
         if not roles:
             roles = parse_roles(text)
+        traits = parse_traits(text)
+        skins, accessories = parse_gallery(images, page, item["display"])
+        for trait in traits:
+            if trait["kind"] != "外在特质":
+                continue
+            trait_name = trait["name"]
+            if trait_name not in trait_cache:
+                try:
+                    trait_text = (
+                        api.parse(trait_name).get("parse", {}).get("wikitext", "")
+                    )
+                    trait_cache[trait_name] = multiline_field(
+                        trait_text,
+                        "详细内容",
+                        ["简略内容", "极简内容", "备注"],
+                    ) or multiline_field(
+                        trait_text, "简略内容", ["极简内容", "备注"]
+                    )
+                except Exception:  # noqa: BLE001 - missing trait page is fine
+                    trait_cache[trait_name] = ""
+            if trait_cache[trait_name]:
+                trait["description"] = trait_cache[trait_name]
         difficulty_raw = (printouts.get("角色难度") or [""])[0]
         try:
             difficulty = float(difficulty_raw) if difficulty_raw else None
@@ -487,7 +546,9 @@ def main() -> int:
             "release_date": release,
             "portrait": portrait,
             "story": story,
-            "traits": parse_traits(text),
+            "traits": traits,
+            "skins": skins,
+            "accessories": accessories,
             "deductions": parse_deductions(text),
             "profile": profile,
             "role_days": role_days,

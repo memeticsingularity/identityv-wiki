@@ -5,6 +5,7 @@
       "occupation": "作家、侦探",
       "related": "小说家、噩梦"
     },
+    "portrait": "/portraits/xiao-shuo-jia.webp",
     "aliases": "侦探",
     "featured": false
   },
@@ -14,6 +15,7 @@
       "occupation": "记者",
       "related": "小女孩、记者"
     },
+    "portrait": "/portraits/ji-zhe.webp",
     "aliases": "爱丽丝",
     "featured": false
   }
