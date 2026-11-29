@@ -409,6 +409,7 @@ onBeforeUnmount(() => {
           </header>
           <p class="section-lede">
             关系方向来自游戏内「事件推理」。箭头表示文本中的行为方向，不代表价值判断。
+            未收录进角色库的相关人物以纯文本显示，不做同名猜测。
           </p>
           <div v-if="character.relations.length" class="relation-list">
             <article v-for="(relation, index) in character.relations" :key="index" class="relation-row">
