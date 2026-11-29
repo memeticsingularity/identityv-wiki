@@ -313,6 +313,11 @@ blockquote {
   color: #6e552b;
 }
 
+/* 固定底部分页条：为页面预留与分页条等高的空间，页脚不会被压住 */
+body.has-viewport-pager {
+  padding-bottom: calc(var(--pager-h, 64px) + 20px);
+}
+
 /* Layout helpers */
 .section {
   padding: 88px 0;

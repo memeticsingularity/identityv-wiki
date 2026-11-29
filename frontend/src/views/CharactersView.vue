@@ -5,6 +5,8 @@ import { Search, SlidersHorizontal, X } from 'lucide-vue-next'
 import { api } from '../api'
 import type { CharacterSummary, Faction } from '../types'
 import CharacterCard from '../components/CharacterCard.vue'
+import ViewportPager from '../components/ViewportPager.vue'
+import { useViewportPagination } from '../composables/useViewportPagination'
 import { factionLabel } from '../lib/format'
 
 const route = useRoute()
@@ -62,6 +64,31 @@ const filtered = computed(() => {
   })
 })
 
+const gridRef = ref<HTMLElement | null>(null)
+const filterBarRef = ref<HTMLElement | null>(null)
+
+const total = computed(() => filtered.value.length)
+const { page, pageCount, pageStart, pageSize, measure, reset } = useViewportPagination(total, {
+  grid: gridRef,
+  boundary: filterBarRef,
+  estimateItemHeight: 330,
+})
+
+const pageItems = computed(() =>
+  filtered.value.slice(pageStart.value, pageStart.value + pageSize.value),
+)
+
+function changePage(next: number) {
+  page.value = next
+  const grid = gridRef.value
+  if (!grid) return
+  const headerHeight = document.querySelector<HTMLElement>('.site-header')?.offsetHeight ?? 72
+  const filterHeight = filterBarRef.value?.offsetHeight ?? 68
+  const top = grid.getBoundingClientRect().top + window.scrollY - headerHeight - filterHeight - 16
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  window.scrollTo({ top: Math.max(0, top), behavior: reduced ? 'auto' : 'smooth' })
+}
+
 const activeFilterCount = computed(() => {
   let count = 0
   if (faction.value !== 'all') count += 1
@@ -84,6 +111,7 @@ function toggleRole(value: string) {
 }
 
 watch([query, faction, role, difficulty, sort], () => {
+  reset()
   const next: Record<string, string> = {}
   if (query.value.trim()) next.q = query.value.trim()
   if (faction.value !== 'all') next.faction = faction.value
@@ -91,6 +119,7 @@ watch([query, faction, role, difficulty, sort], () => {
   if (difficulty.value) next.difficulty = difficulty.value
   if (sort.value !== 'order') next.sort = sort.value
   router.replace({ query: next })
+  void measure()
 })
 
 onMounted(async () => {
@@ -121,7 +150,7 @@ onMounted(async () => {
       </div>
     </header>
 
-    <div class="filter-bar">
+    <div ref="filterBarRef" class="filter-bar">
       <div class="container">
         <div class="filter-main">
           <div class="search-box">
@@ -219,14 +248,17 @@ onMounted(async () => {
             <span v-if="activeFilterCount" class="muted">· 已应用 {{ activeFilterCount }} 项筛选</span>
           </p>
           <p v-if="query" class="muted">关键词「{{ query }}」</p>
+          <p v-else-if="pageCount > 1" class="muted">
+            本页 {{ pageSize }} 份 · 第 {{ page }} / {{ pageCount }} 页
+          </p>
         </div>
 
-        <div v-if="filtered.length" class="character-grid">
+        <div v-if="filtered.length" ref="gridRef" class="character-grid">
           <CharacterCard
-            v-for="(character, index) in filtered"
+            v-for="(character, index) in pageItems"
             :key="character.slug"
             :character="character"
-            :index="index + 1"
+            :index="pageStart + index + 1"
           />
         </div>
 
@@ -237,6 +269,16 @@ onMounted(async () => {
         </div>
       </template>
     </div>
+
+    <ViewportPager
+      v-if="!loading && !error && pageCount > 1"
+      :page="page"
+      :page-count="pageCount"
+      :page-size="pageSize"
+      :total="filtered.length"
+      unit="份档案"
+      @update:page="changePage"
+    />
   </div>
 </template>
 
