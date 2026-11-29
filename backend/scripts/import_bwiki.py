@@ -490,7 +490,8 @@ def main() -> int:
             "监管者": "hunter",
             "个人角色": "personal",
         }.get(faction_raw, "other")
-        birthday = field(text, "生日")
+        # 求生者写「生日」，监管者写「纪念日」；宿伞之魂的纪念日为农历
+        birthday = field(text, "生日") or field(text, "纪念日")
         release = field(text, "上线时间").replace("/", "-")
 
         relation_text = ""
