@@ -68,6 +68,16 @@ onMounted(async () => {
               </div>
               <ArrowUpRight :size="16" />
             </a>
+            <a href="https://wiki.biligame.com/dwrg/分类:时装" target="_blank" rel="noreferrer">
+              <div>
+                <strong>BWIKI 时装与随身物品条目</strong>
+                <p>
+                  图鉴的官方图、具体描述、备注与获取方式逐条对应 BWIKI 的单件条目；
+                  本站只保存展示用缩略图（WebP）。
+                </p>
+              </div>
+              <ArrowUpRight :size="16" />
+            </a>
             <a href="https://id5.163.com/" target="_blank" rel="noreferrer">
               <div>
                 <strong>第五人格官方网站</strong>
@@ -85,6 +95,9 @@ onMounted(async () => {
           </div>
           <p class="source-note">
             数据快照：{{ snapshot }}。运行时不抓取 BWIKI；若原页面更新，本站需要手动重新导入。
+            <template v-if="meta && meta.cosmetics">
+              当前收录 {{ meta.cosmetics }} 件藏品（{{ meta.skins }} 件时装 / {{ meta.accessories }} 件随身物品）。
+            </template>
           </p>
         </section>
 
@@ -120,6 +133,7 @@ onMounted(async () => {
               <p>
                 第五人格（Identity V）的角色、立绘、游戏文本与商标版权归网易及项目组所有。
                 BWIKI 的整理文本版权归其贡献者。本站仅做非商业的同人资料整理与评论。
+                时装与随身物品图片为展示用缩略图，不提供原始资源包，也不做批量下载。
               </p>
               <p>
                 立绘为页面展示用 760px 透明底 WebP，不是原始素材，也不提供批量下载。

@@ -17,6 +17,7 @@ const year = new Date().getFullYear()
             <RouterLink to="/characters">人物索引</RouterLink>
             <RouterLink to="/npcs">NPC 图鉴</RouterLink>
             <RouterLink to="/role-days">角色日 / 纪念日</RouterLink>
+            <RouterLink to="/gallery">时装与物品图鉴</RouterLink>
             <RouterLink to="/stories">剧情卷宗</RouterLink>
             <RouterLink to="/analysis">叙事分析</RouterLink>
             <RouterLink to="/graph">关系图谱</RouterLink>

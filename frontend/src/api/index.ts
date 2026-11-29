@@ -3,6 +3,8 @@ import type {
   ChapterDetail,
   CharacterDetail,
   CharacterSummary,
+  Cosmetic,
+  CosmeticDetail,
   GraphData,
   InsightDetail,
   InsightSummary,
@@ -35,6 +37,9 @@ export const api = {
   characters: (params?: Record<string, string | number | undefined>) =>
     request<CharacterSummary[]>('/api/characters', params),
   character: (slug: string) => request<CharacterDetail>(`/api/characters/${slug}`),
+  cosmetics: (params?: Record<string, string | number | undefined>) =>
+    request<Cosmetic[]>('/api/cosmetics', params),
+  cosmetic: (slug: string) => request<CosmeticDetail>(`/api/cosmetics/${slug}`),
   stories: () => request<Arc[]>('/api/stories'),
   chapter: (slug: string) => request<ChapterDetail>(`/api/stories/${slug}`),
   insights: () => request<InsightSummary[]>('/api/insights'),

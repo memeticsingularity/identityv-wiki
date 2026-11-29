@@ -318,6 +318,11 @@ body.has-viewport-pager {
   padding-bottom: calc(var(--pager-h, 64px) + 20px);
 }
 
+/* 图鉴详情弹层打开时锁住背景滚动 */
+body.is-locked {
+  overflow: hidden;
+}
+
 /* Layout helpers */
 .section {
   padding: 88px 0;

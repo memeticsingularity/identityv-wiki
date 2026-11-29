@@ -27,13 +27,27 @@ export interface Relation {
   target_character?: CharacterSummary | null
 }
 
+export interface GalleryEntry {
+  name: string
+  quality: string
+  slug?: string
+  image?: string | null
+  description?: string | null
+  note?: string | null
+  limited?: string | null
+  series?: string | null
+  season?: number | null
+  obtain?: string | null
+  price?: string | null
+}
+
 export interface CharacterDetail extends CharacterSummary {
   source_name?: string | null
   release_date?: string | null
   story?: string | null
   traits: { name: string; kind: string; description?: string }[]
-  skins: { name: string; quality: string }[]
-  accessories: { name: string; quality: string }[]
+  skins: GalleryEntry[]
+  accessories: GalleryEntry[]
   deductions: {
     index: number
     title: string
@@ -143,7 +157,7 @@ export interface GraphData {
 }
 
 export interface SearchHit {
-  type: 'character' | 'chapter' | 'insight'
+  type: 'character' | 'chapter' | 'insight' | 'cosmetic'
   title: string
   subtitle?: string | null
   href: string
@@ -155,6 +169,35 @@ export interface SearchResult {
   hits: SearchHit[]
 }
 
+export type CosmeticKind = 'skin' | 'accessory'
+
+export interface Cosmetic {
+  slug: string
+  name: string
+  kind: CosmeticKind
+  quality: string
+  character?: string | null
+  character_slug?: string | null
+  character_kind?: string | null
+  obtain?: string | null
+  price?: string | null
+  description?: string | null
+  note?: string | null
+  limited?: string | null
+  english_name?: string | null
+  collab?: string | null
+  series?: string | null
+  season?: number | null
+  related: string[]
+  image?: string | null
+  page?: string | null
+}
+
+export interface CosmeticDetail extends Cosmetic {
+  character_character?: CharacterSummary | null
+  related_items: Cosmetic[]
+}
+
 export interface Meta {
   fetched_at: string
   source: string
@@ -164,5 +207,8 @@ export interface Meta {
   chapters: number
   insights: number
   portraits: number
+  cosmetics: number
+  skins: number
+  accessories: number
   license_note: string
 }

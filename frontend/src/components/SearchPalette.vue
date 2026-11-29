@@ -84,6 +84,7 @@ const typeLabel: Record<SearchHit['type'], string> = {
   character: '人物',
   chapter: '章节',
   insight: '专题',
+  cosmetic: '图鉴',
 }
 </script>
 
@@ -310,6 +311,10 @@ const typeLabel: Record<SearchHit['type'], string> = {
 
 .result-type.is-insight {
   color: var(--clay);
+}
+
+.result-type.is-cosmetic {
+  color: var(--gold);
 }
 
 .result-text {

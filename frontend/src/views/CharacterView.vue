@@ -1,14 +1,11 @@
-<script setup lang="ts">
-import { computed, ref, watch } from 'vue'
-import { useRoute } from 'vue-router'
+﻿<script setup lang="ts">
+import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
+import { RouterLink, useRoute } from 'vue-router'
 import {
   ArrowLeft,
   ArrowRight,
   ArrowUpRight,
-  BookOpen,
   ChevronDown,
-  Mic2,
-  Network,
   ScrollText,
   Sparkles,
 } from 'lucide-vue-next'
@@ -66,11 +63,6 @@ const profileFields = computed(() => {
     .map(([key, value]) => ({ label: labels[key] ?? key, value }))
 })
 
-const primaryRelation = computed(() => {
-  if (!character.value) return []
-  return character.value.relations.slice(0, 5)
-})
-
 const tocItems = computed(() => {
   const items = [
     { id: 'profile', label: '人物侧写' },
@@ -85,15 +77,16 @@ const tocItems = computed(() => {
   return items
 })
 
-const QUALITY_ORDER = ['稀世', '奇珍', '独特', '罕见']
+const QUALITY_ORDER = ['虚妄杰作', '稀世', '奇珍', '独特', '罕见']
 const qualityClass: Record<string, string> = {
+  虚妄杰作: 'is-mythic',
   稀世: 'is-legend',
   奇珍: 'is-epic',
   独特: 'is-unique',
   罕见: 'is-common',
 }
 
-function groupByQuality(items: { name: string; quality: string }[]) {
+function groupByQuality<T extends { name: string; quality: string }>(items: T[]) {
   return QUALITY_ORDER.map((quality) => ({
     quality,
     items: items.filter((item) => item.quality === quality),
@@ -108,6 +101,27 @@ function scrollTo(id: string) {
   document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 }
 
+let sectionObserver: IntersectionObserver | null = null
+
+function observeSections() {
+  sectionObserver?.disconnect()
+  if (typeof IntersectionObserver === 'undefined') return
+  const ids = tocItems.value.map((item) => item.id)
+  sectionObserver = new IntersectionObserver(
+    (entries) => {
+      const visible = entries
+        .filter((entry) => entry.isIntersecting)
+        .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)
+      if (visible.length) activeSection.value = visible[0].target.id
+    },
+    { rootMargin: '-150px 0px -55% 0px', threshold: 0 },
+  )
+  for (const id of ids) {
+    const element = document.getElementById(id)
+    if (element) sectionObserver.observe(element)
+  }
+}
+
 async function loadCharacter(slug: string) {
   loading.value = true
   error.value = ''
@@ -120,6 +134,8 @@ async function loadCharacter(slug: string) {
     error.value = err instanceof Error ? err.message : '角色不存在'
   } finally {
     loading.value = false
+    await nextTick()
+    observeSections()
     window.scrollTo({ top: 0 })
   }
 }
@@ -129,6 +145,8 @@ watch(
   (slug) => loadCharacter(slug),
   { immediate: true },
 )
+
+onBeforeUnmount(() => sectionObserver?.disconnect())
 </script>
 
 <template>
@@ -227,6 +245,39 @@ watch(
           <div class="prose story-prose">
             <p v-for="(paragraph, index) in storyParagraphs" :key="index">{{ paragraph }}</p>
             <p v-if="!storyParagraphs.length" class="muted">该角色的官方介绍尚未收录。</p>
+          </div>
+
+          <div class="fact-block">
+            <div class="subhead">
+              <h3 class="serif">档案速览</h3>
+              <span class="mono">FACT SHEET</span>
+            </div>
+            <dl class="fact-grid">
+              <div v-for="fact in quickFacts" :key="fact.label">
+                <dt>{{ fact.label }}</dt>
+                <dd>{{ fact.value }}</dd>
+              </div>
+              <div v-if="character.aliases">
+                <dt>别名</dt>
+                <dd>{{ character.aliases }}</dd>
+              </div>
+              <div v-if="character.price">
+                <dt>价格</dt>
+                <dd>{{ character.price }}</dd>
+              </div>
+              <div v-if="character.voice?.cn">
+                <dt>中配</dt>
+                <dd>{{ character.voice.cn }}</dd>
+              </div>
+              <div v-if="character.voice?.jp">
+                <dt>日配</dt>
+                <dd>{{ character.voice.jp }}</dd>
+              </div>
+              <div v-if="character.voice?.en">
+                <dt>英配</dt>
+                <dd>{{ character.voice.en }}</dd>
+              </div>
+            </dl>
           </div>
 
           <div v-if="profileFields.length" class="profile-grid">
@@ -379,12 +430,16 @@ watch(
             <span class="section-index">05 / GALLERY</span>
             <h2 class="serif">时装与随身物品</h2>
             <p>
-              名称与品质来自 BWIKI 角色图鉴。本站只保留文本索引，不重复托管全部时装图；
-              需要看实物图可前往原始页面。
+              图片、具体描述与备注来自 BWIKI 对应条目；本站只保留展示用缩略图。
+              点击任意一件可打开完整图鉴，查看获取方式与同系列条目。
             </p>
+            <RouterLink :to="`/gallery?character=${character.slug}`" class="gallery-more">
+              在时装图鉴中查看 {{ character.name }} 的全部藏品
+              <ArrowUpRight :size="14" />
+            </RouterLink>
           </div>
 
-          <div class="gallery-grid">
+          <div class="gallery-columns">
             <div v-if="skinGroups.length" class="gallery-column">
               <div class="subhead">
                 <h3 class="serif">时装</h3>
@@ -397,9 +452,33 @@ watch(
                   </span>
                   <span class="mono">{{ group.items.length }}</span>
                 </div>
-                <ul class="gallery-items">
-                  <li v-for="item in group.items" :key="item.name">{{ item.name }}</li>
-                </ul>
+                <div class="gallery-cards">
+                  <component
+                    :is="item.slug ? RouterLink : 'div'"
+                    v-for="item in group.items"
+                    :key="item.name"
+                    :to="item.slug ? `/gallery?item=${item.slug}` : undefined"
+                    class="skin-card"
+                    :class="[qualityClass[item.quality], { 'is-linked': item.slug }]"
+                  >
+                    <span class="skin-card__figure">
+                      <img
+                        v-if="item.image"
+                        :src="item.image"
+                        :alt="`${character.name}${item.quality}时装${item.name}`"
+                        loading="lazy"
+                      />
+                      <span v-else class="skin-card__empty">图待补</span>
+                      <span v-if="item.limited" class="skin-card__flag">{{ item.limited }}</span>
+                    </span>
+                    <span class="skin-card__body">
+                      <strong class="skin-card__name">{{ item.name }}</strong>
+                      <span v-if="item.season" class="skin-card__season mono">第 {{ item.season }} 赛季</span>
+                      <span v-if="item.description" class="skin-card__desc" :title="item.description">{{ item.description }}</span>
+                      <span v-if="item.note" class="skin-card__note" :title="item.note">{{ item.note }}</span>
+                    </span>
+                  </component>
+                </div>
               </div>
             </div>
 
@@ -419,9 +498,33 @@ watch(
                   </span>
                   <span class="mono">{{ group.items.length }}</span>
                 </div>
-                <ul class="gallery-items">
-                  <li v-for="item in group.items" :key="item.name">{{ item.name }}</li>
-                </ul>
+                <div class="gallery-cards">
+                  <component
+                    :is="item.slug ? RouterLink : 'div'"
+                    v-for="item in group.items"
+                    :key="item.name"
+                    :to="item.slug ? `/gallery?item=${item.slug}` : undefined"
+                    class="skin-card"
+                    :class="[qualityClass[item.quality], { 'is-linked': item.slug }]"
+                  >
+                    <span class="skin-card__figure">
+                      <img
+                        v-if="item.image"
+                        :src="item.image"
+                        :alt="`${character.name}${item.quality}随身物品${item.name}`"
+                        loading="lazy"
+                      />
+                      <span v-else class="skin-card__empty">图待补</span>
+                      <span v-if="item.limited" class="skin-card__flag">{{ item.limited }}</span>
+                    </span>
+                    <span class="skin-card__body">
+                      <strong class="skin-card__name">{{ item.name }}</strong>
+                      <span v-if="item.season" class="skin-card__season mono">第 {{ item.season }} 赛季</span>
+                      <span v-if="item.description" class="skin-card__desc" :title="item.description">{{ item.description }}</span>
+                      <span v-if="item.note" class="skin-card__note" :title="item.note">{{ item.note }}</span>
+                    </span>
+                  </component>
+                </div>
               </div>
             </div>
           </div>
@@ -448,75 +551,10 @@ watch(
       </main>
 
       <aside class="character-aside">
-        <div class="aside-sticky">
+        <div class="toc-dock">
           <section class="aside-panel toc-panel">
-            <TableOfContents :items="tocItems" title="本页目录" />
-          </section>
-          <section class="aside-panel">
-            <div class="aside-title">
-              <span class="eyebrow">FACT SHEET</span>
-              <BookOpen :size="14" />
-            </div>
-            <dl class="fact-list">
-              <div v-for="fact in quickFacts" :key="fact.label">
-                <dt>{{ fact.label }}</dt>
-                <dd>{{ fact.value }}</dd>
-              </div>
-              <div v-if="character.aliases">
-                <dt>别名</dt>
-                <dd>{{ character.aliases }}</dd>
-              </div>
-              <div v-if="character.price">
-                <dt>价格</dt>
-                <dd>{{ character.price }}</dd>
-              </div>
-            </dl>
-            <div v-if="character.voice" class="voice-list">
-              <div v-if="character.voice.cn">
-                <Mic2 :size="13" />
-                <span>中配 · {{ character.voice.cn }}</span>
-              </div>
-              <div v-if="character.voice.jp">
-                <Mic2 :size="13" />
-                <span>日配 · {{ character.voice.jp }}</span>
-              </div>
-              <div v-if="character.voice.en">
-                <Mic2 :size="13" />
-                <span>英配 · {{ character.voice.en }}</span>
-              </div>
-            </div>
-          </section>
-
-          <section class="aside-panel">
-            <div class="aside-title">
-              <span class="eyebrow">RELATIONS</span>
-              <Network :size="14" />
-            </div>
-            <div v-if="primaryRelation.length" class="aside-relations">
-              <div v-for="(relation, index) in primaryRelation" :key="index" class="aside-relation">
-                <span>
-                  {{ relation.source }}
-                  <em>{{ relation.relation }}</em>
-                  {{ relation.target }}
-                </span>
-                <span class="aside-relation__line" />
-              </div>
-            </div>
-            <p v-else class="muted small">暂无公开关系条目。</p>
-            <button class="aside-link" type="button" @click="scrollTo('relations')">
-              查看全部关系 <ArrowRight :size="12" />
-            </button>
-          </section>
-
-          <section class="aside-panel aside-note">
-            <span class="eyebrow">EDITOR'S NOTE</span>
-            <p>
-              角色页只呈现可核对的档案与关系。关于动机、象征与叙事功能的判断，
-              请进入「叙事分析」，并在证据链中自行检验。
-            </p>
-            <RouterLink to="/analysis" class="aside-link">
-              前往分析台 <ArrowRight :size="12" />
-            </RouterLink>
+            <TableOfContents :items="tocItems" title="本页目录" :active="activeSection" />
+            <p class="toc-note mono">SOURCE / BWIKI · SNAPSHOT 2026.11.29</p>
           </section>
         </div>
       </aside>
@@ -699,7 +737,7 @@ watch(
   position: sticky;
   top: 72px;
   z-index: 20;
-  background: rgba(246, 243, 236, 0.97);
+  background: var(--paper);
   border-top: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
 }
@@ -1143,7 +1181,23 @@ watch(
   line-height: 1.8;
 }
 
-.gallery-grid {
+.gallery-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 14px;
+  padding-bottom: 2px;
+  border-bottom: 1px solid var(--line-strong);
+  color: var(--pine);
+  font-size: 16px;
+}
+
+.gallery-more:hover {
+  color: var(--clay);
+  border-color: var(--clay);
+}
+
+.gallery-columns {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 44px;
@@ -1180,6 +1234,11 @@ watch(
   letter-spacing: 0.08em;
 }
 
+.quality-badge.is-mythic {
+  color: #6b4a7a;
+  border-color: #6b4a7a;
+}
+
 .quality-badge.is-legend {
   color: #8a6428;
   border-color: var(--gold);
@@ -1200,22 +1259,128 @@ watch(
   border-color: var(--line-strong);
 }
 
-.gallery-items {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
+.gallery-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
 }
 
-.gallery-items li {
-  padding: 3px 9px;
+.skin-card {
+  display: grid;
+  grid-template-columns: 74px minmax(0, 1fr);
+  gap: 10px;
+  padding: 8px;
   border: 1px solid var(--line);
   background: var(--surface);
-  color: var(--ink-soft);
+  transition: border-color 160ms ease, transform 180ms var(--ease);
+}
+
+.skin-card.is-linked:hover {
+  border-color: var(--line-strong);
+  transform: translateY(-2px);
+}
+
+.skin-card__figure {
+  position: relative;
+  display: block;
+  aspect-ratio: 3 / 4;
+  background: linear-gradient(180deg, #f0ece1 0%, #e7e0d2 100%);
+  overflow: hidden;
+}
+
+.skin-card__figure img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center bottom;
+}
+
+.skin-card__empty {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--line-strong);
+  font-family: var(--font-mono);
+  font-size: 16px;
+  letter-spacing: 0.06em;
+}
+
+.skin-card__flag {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  padding: 0 4px;
+  background: rgba(246, 243, 236, 0.92);
+  border: 1px solid var(--gold);
+  color: #8a6428;
   font-size: 16px;
   line-height: 1.6;
+}
+
+.skin-card__body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: 2px 0;
+}
+
+.skin-card__name {
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.skin-card__season {
+  color: var(--faint);
+  font-size: 16px;
+  letter-spacing: 0.04em;
+}
+
+.skin-card__desc {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.skin-card__note {
+  display: -webkit-box;
+  overflow: hidden;
+  margin-top: 2px;
+  padding-top: 4px;
+  border-top: 1px solid var(--line);
+  color: var(--faint);
+  font-size: 16px;
+  line-height: 1.55;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.skin-card.is-mythic {
+  border-left: 2px solid #6b4a7a;
+}
+
+.skin-card.is-legend {
+  border-left: 2px solid var(--gold);
+}
+
+.skin-card.is-epic {
+  border-left: 2px solid var(--clay);
+}
+
+.skin-card.is-unique {
+  border-left: 2px solid var(--pine);
+}
+
+.skin-card.is-common {
+  border-left: 2px solid var(--line-strong);
 }
 
 .gallery-source {
@@ -1236,14 +1401,23 @@ watch(
 }
 
 .toc-panel {
-  padding: 18px 20px 10px;
+  padding: 18px 20px 12px;
 }
 
-.aside-sticky {
+.toc-dock {
   position: sticky;
-  top: 148px;
-  display: grid;
-  gap: 16px;
+  top: 142px;
+  z-index: 15;
+}
+
+.toc-note {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  color: var(--faint);
+  font-size: 16px;
+  letter-spacing: 0.06em;
+  line-height: 1.6;
 }
 
 .aside-panel {
@@ -1252,105 +1426,41 @@ watch(
   border: 1px solid var(--line);
 }
 
-.aside-title {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding-bottom: 12px;
-  margin-bottom: 14px;
-  border-bottom: 1px solid var(--line);
-  color: var(--muted);
+.fact-block {
+  max-width: var(--reading);
+  margin-top: 34px;
 }
 
-.fact-list {
-  margin: 0;
-}
-
-.fact-list > div {
-  display: flex;
-  justify-content: space-between;
-  gap: 14px;
-  padding: 7px 0;
-}
-
-.fact-list dt {
-  color: var(--faint);
-  font-size: 16px;
-}
-
-.fact-list dd {
-  margin: 0;
-  color: var(--ink-soft);
-  font-size: 16px;
-  text-align: right;
-  line-height: 1.6;
-}
-
-.voice-list {
+.fact-grid {
   display: grid;
-  gap: 6px;
-  margin-top: 12px;
-  padding-top: 12px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0;
+  margin: 0;
   border-top: 1px solid var(--line);
+  border-left: 1px solid var(--line);
 }
 
-.voice-list div {
+.fact-grid > div {
   display: flex;
-  align-items: center;
-  gap: 7px;
-  color: var(--muted);
+  flex-direction: column;
+  gap: 3px;
+  padding: 11px 14px;
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+.fact-grid dt {
+  color: var(--faint);
+  font-family: var(--font-mono);
   font-size: 16px;
+  letter-spacing: 0.06em;
 }
 
-.aside-relations {
-  display: grid;
-  gap: 9px;
-}
-
-.aside-relation {
-  display: flex;
-  align-items: center;
-  gap: 8px;
+.fact-grid dd {
+  margin: 0;
   color: var(--ink-soft);
   font-size: 16px;
   line-height: 1.6;
-}
-
-.aside-relation em {
-  color: var(--clay);
-  font-style: normal;
-}
-
-.aside-relation__line {
-  flex: 1;
-  height: 1px;
-  background: var(--line);
-}
-
-.aside-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  margin-top: 16px;
-  border: 0;
-  background: transparent;
-  color: var(--pine);
-  font-size: 16px;
-  padding: 0;
-}
-
-.aside-link:hover {
-  color: var(--clay);
-}
-
-.aside-note p {
-  color: var(--muted);
-  font-size: 16px;
-  line-height: 1.8;
-}
-
-.small {
-  font-size: 16px;
 }
 
 .back-row {
@@ -1413,6 +1523,14 @@ watch(
   .deduction-body {
     padding-left: 42px;
   }
+
+  .gallery-columns {
+    gap: 28px;
+  }
+
+  .fact-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 @media (max-width: 640px) {
@@ -1447,7 +1565,9 @@ watch(
 
   .profile-grid,
   .role-day-grid,
-  .gallery-grid {
+  .gallery-columns,
+  .gallery-cards,
+  .fact-grid {
     grid-template-columns: 1fr;
   }
 
