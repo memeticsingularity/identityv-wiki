@@ -54,6 +54,7 @@ class Repository:
             "gender": data.get("gender"),
             "birthday": data.get("birthday"),
             "portrait": data.get("portrait"),
+            "avatar": data.get("avatar"),
             "featured": bool(data.get("featured")),
             "sort_order": data.get("sort_order", data.get("order", 9999)),
         }

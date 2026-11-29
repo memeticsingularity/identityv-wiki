@@ -36,6 +36,7 @@ class CharacterSummary(BaseModel):
     gender: str | None = None
     birthday: str | None = None
     portrait: str | None = None
+    avatar: str | None = None
     featured: bool = False
     sort_order: int = 9999
 

@@ -77,5 +77,8 @@ for module in (characters, stories, insights, graph, search, meta):
 if (DATA_DIR / "portraits").exists():
     app.mount("/portraits", StaticFiles(directory=DATA_DIR / "portraits"), name="portraits")
 
+if (DATA_DIR / "avatars").exists():
+    app.mount("/avatars", StaticFiles(directory=DATA_DIR / "avatars"), name="avatars")
+
 if FRONTEND_DIST.exists():
     app.mount("/", SPAStaticFiles(directory=FRONTEND_DIST, html=True), name="frontend")

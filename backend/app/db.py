@@ -31,6 +31,7 @@ CREATE TABLE IF NOT EXISTS characters (
     birthday TEXT,
     release_date TEXT,
     portrait TEXT,
+    avatar TEXT,
     story TEXT,
     traits TEXT NOT NULL DEFAULT '[]',
     skins TEXT NOT NULL DEFAULT '[]',

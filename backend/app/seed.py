@@ -39,10 +39,10 @@ def build_database(db_path: Path = DB_PATH) -> dict[str, int]:
         """
         INSERT INTO characters (
             slug, name, source_name, full_name, faction, faction_label, roles,
-            difficulty, gender, birthday, release_date, portrait, story, traits,
+            difficulty, gender, birthday, release_date, portrait, avatar, story, traits,
             skins, accessories, deductions, profile, role_days, relations, diary, voice, price,
             aliases, sort_order, featured
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         """,
         [
             (
@@ -58,6 +58,7 @@ def build_database(db_path: Path = DB_PATH) -> dict[str, int]:
                 c.get("birthday"),
                 c.get("release_date"),
                 c.get("portrait"),
+                c.get("avatar"),
                 c.get("story"),
                 json.dumps(c.get("traits", []), ensure_ascii=False),
                 json.dumps(c.get("skins", []), ensure_ascii=False),
