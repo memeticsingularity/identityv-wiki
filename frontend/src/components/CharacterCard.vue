@@ -2,7 +2,7 @@
 import { computed, ref } from 'vue'
 import { Search } from 'lucide-vue-next'
 import type { CharacterSummary } from '../types'
-import { factionClass, factionLabel, pad } from '../lib/format'
+import { factionClass, factionLabel, pad, roleDayLabel } from '../lib/format'
 
 const props = withDefaults(
   defineProps<{
@@ -25,6 +25,8 @@ const roleDay = computed(() => {
   const value = props.character.birthday?.trim()
   return value && value !== '暂无' ? value : '待考'
 })
+
+const roleDayName = computed(() => roleDayLabel(props.character.faction))
 </script>
 
 <template>
@@ -58,7 +60,7 @@ const roleDay = computed(() => {
       </div>
       <p class="character-card__full">{{ character.full_name || '身份待考' }}</p>
       <p class="character-card__day">
-        <span class="character-card__day-label">角色日</span>
+        <span class="character-card__day-label">{{ roleDayName }}</span>
         <span class="character-card__day-value mono">{{ roleDay }}</span>
       </p>
     </div>

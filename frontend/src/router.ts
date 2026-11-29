@@ -14,6 +14,8 @@ const router = createRouter({
       name: 'character',
       component: () => import('./views/CharacterView.vue'),
     },
+    { path: '/npcs', name: 'npcs', component: () => import('./views/NpcsView.vue') },
+    { path: '/role-days', name: 'role-days', component: () => import('./views/RoleDaysView.vue') },
     { path: '/stories', name: 'stories', component: () => import('./views/StoriesView.vue') },
     {
       path: '/stories/:slug',

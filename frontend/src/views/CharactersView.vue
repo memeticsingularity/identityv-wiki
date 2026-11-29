@@ -7,7 +7,7 @@ import type { CharacterSummary, Faction } from '../types'
 import CharacterCard from '../components/CharacterCard.vue'
 import ViewportPager from '../components/ViewportPager.vue'
 import { useViewportPagination } from '../composables/useViewportPagination'
-import { factionLabel } from '../lib/format'
+import { factionLabel, pad, roleDaySortValue } from '../lib/format'
 
 const route = useRoute()
 const router = useRouter()
@@ -27,7 +27,6 @@ const factions: { value: string; label: string }[] = [
   { value: 'all', label: '全部' },
   { value: 'survivor', label: factionLabel.survivor },
   { value: 'hunter', label: factionLabel.hunter },
-  { value: 'personal', label: factionLabel.personal },
 ]
 
 const roles = computed(() => {
@@ -59,6 +58,8 @@ const filtered = computed(() => {
     if (sort.value === 'name') return a.name.localeCompare(b.name, 'zh-Hans-CN')
     if (sort.value === 'difficulty')
       return (a.difficulty ?? 99) - (b.difficulty ?? 99) || a.sort_order - b.sort_order
+    if (sort.value === 'role_day')
+      return roleDaySortValue(a.birthday) - roleDaySortValue(b.birthday) || a.sort_order - b.sort_order
     if (sort.value === 'recent') return b.sort_order - a.sort_order
     return a.sort_order - b.sort_order
   })
@@ -124,7 +125,10 @@ watch([query, faction, role, difficulty, sort], () => {
 
 onMounted(async () => {
   try {
-    characters.value = await api.characters()
+    const rows = await api.characters()
+    // 个人角色（奥尔菲斯 / 爱丽丝）单列到 NPC 图鉴
+    characters.value = rows.filter((item) => item.faction !== 'personal')
+    if (route.query.faction === 'personal') await router.replace({ path: '/npcs' })
   } catch (err) {
     error.value = err instanceof Error ? err.message : '数据加载失败'
   } finally {
@@ -137,16 +141,20 @@ onMounted(async () => {
   <div class="characters-page">
     <header class="page-head container">
       <div class="page-head__copy">
-        <p class="kicker">CHARACTER INDEX · 001—091</p>
+        <p class="kicker">CHARACTER INDEX · 001—{{ pad(characters.length || 89, 3) }}</p>
         <h1 class="serif">人物索引</h1>
         <p>
-          九十一份档案，按出场顺序排列。头像、身份、定位与关系都只是入口，
+          {{ characters.length || 89 }} 位求生者与监管者，按出场顺序排列。头像、身份、角色日与纪念日都只是入口，
           真正值得读的是他们在章节里做过的选择。
+        </p>
+        <p class="page-head__links">
+          <RouterLink to="/npcs">个人角色已移至 NPC 图鉴 <span aria-hidden="true">→</span></RouterLink>
+          <RouterLink to="/role-days">全年角色日 / 纪念日 <span aria-hidden="true">→</span></RouterLink>
         </p>
       </div>
       <div class="page-head__count">
         <strong class="serif">{{ filtered.length }}</strong>
-        <span>/ {{ characters.length || 91 }} 份档案</span>
+        <span>/ {{ characters.length || 89 }} 份档案</span>
       </div>
     </header>
 
@@ -176,6 +184,7 @@ onMounted(async () => {
           <div class="filter-right">
             <select v-model="sort" aria-label="排序方式">
               <option value="order">按出场顺序</option>
+              <option value="role_day">按角色日 / 纪念日</option>
               <option value="name">按名称</option>
               <option value="difficulty">按难度</option>
               <option value="recent">最新角色</option>
@@ -310,15 +319,35 @@ onMounted(async () => {
   line-height: 1.9;
 }
 
+.page-head__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 24px;
+  margin-top: 16px !important;
+  color: var(--ink-soft) !important;
+  line-height: 1.6;
+}
+
+.page-head__links a {
+  padding-bottom: 2px;
+  border-bottom: 1px solid var(--line-strong);
+  color: var(--pine);
+  font-size: 16px;
+  transition: color 160ms ease, border-color 160ms ease;
+}
+
+.page-head__links a:hover {
+  border-color: var(--clay);
+  color: var(--clay);
+}
+
 .page-head__count {
   display: flex;
   align-items: baseline;
   gap: 8px;
   padding-bottom: 8px;
   flex-shrink: 0;
-}
-
-.page-head__count strong {
+}.page-head__count strong {
   color: var(--pine);
   font-size: 50px;
   font-weight: 500;

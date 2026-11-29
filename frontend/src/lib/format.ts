@@ -43,3 +43,58 @@ export function splitParagraphs(value?: string | null): string[] {
     .map((line) => line.trim())
     .filter(Boolean)
 }
+
+export interface RoleDay {
+  month: number
+  day: number
+  lunar: boolean
+}
+
+/** 角色日 = 角色生日；数据里允许「农历7月15日」这种写法 */
+export function parseRoleDay(value?: string | null): RoleDay | null {
+  if (!value) return null
+  const match = /^(农历)?\s*(\d{1,2})月(\d{1,2})日$/.exec(value.trim())
+  if (!match) return null
+  return { lunar: Boolean(match[1]), month: Number(match[2]), day: Number(match[3]) }
+}
+
+/** 排序键：公历/农历月日都按字面月日排，未知日期排到最后 */
+export function roleDaySortValue(value?: string | null): number {
+  const parsed = parseRoleDay(value)
+  return parsed ? parsed.month * 100 + parsed.day : Number.POSITIVE_INFINITY
+}
+
+export const monthNames = [
+  '一月',
+  '二月',
+  '三月',
+  '四月',
+  '五月',
+  '六月',
+  '七月',
+  '八月',
+  '九月',
+  '十月',
+  '十一月',
+  '十二月',
+]
+
+export const monthNamesEn = [
+  'JAN',
+  'FEB',
+  'MAR',
+  'APR',
+  'MAY',
+  'JUN',
+  'JUL',
+  'AUG',
+  'SEP',
+  'OCT',
+  'NOV',
+  'DEC',
+]
+
+/** 求生者的生日活动叫「角色日」，监管者叫「纪念日」 */
+export function roleDayLabel(faction?: Faction | null): string {
+  return faction === 'hunter' ? '纪念日' : '角色日'
+}

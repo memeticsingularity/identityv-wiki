@@ -11,6 +11,8 @@ const mobileOpen = ref(false)
 const nav = [
   { label: '首页', to: '/', match: (path: string) => path === '/' },
   { label: '人物索引', to: '/characters', match: (path: string) => path.startsWith('/characters') },
+  { label: 'NPC图鉴', to: '/npcs', match: (path: string) => path.startsWith('/npcs') },
+  { label: '角色日', to: '/role-days', match: (path: string) => path.startsWith('/role-days') },
   { label: '剧情卷宗', to: '/stories', match: (path: string) => path.startsWith('/stories') },
   { label: '叙事分析', to: '/analysis', match: (path: string) => path.startsWith('/analysis') },
   { label: '关系图谱', to: '/graph', match: (path: string) => path.startsWith('/graph') },
