@@ -219,6 +219,24 @@ onMounted(async () => {
   }
 })
 
+watch(
+  () => route.query.item,
+  (slug) => {
+    const value = typeof slug === 'string' ? slug : ''
+    if (!value) {
+      selected.value = null
+      document.body.classList.remove('is-locked')
+      return
+    }
+    if (selected.value?.slug === value) return
+    const match = items.value.find((item) => item.slug === value)
+    if (match) {
+      selected.value = match
+      document.body.classList.add('is-locked')
+    }
+  },
+)
+
 onBeforeUnmount(() => {
   window.removeEventListener('keydown', onKeydown)
   document.body.classList.remove('is-locked')
@@ -242,7 +260,8 @@ onBeforeUnmount(() => {
       </div>
       <div class="page-head__count">
         <strong class="serif">{{ filtered.length }}</strong>
-        <span>/ {{ items.length || 0 }} 件藏品</span>
+        <span v-if="filtered.length !== items.length">/ {{ items.length }} 件藏品</span>
+        <span v-else>件藏品</span>
       </div>
     </header>
 
