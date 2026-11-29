@@ -49,7 +49,8 @@ export function useViewportPagination(total: Ref<number>, options: ViewportPagin
 
     const style = getComputedStyle(grid)
     const columns = (style.gridTemplateColumns || '').split(' ').filter(Boolean).length || 1
-    const gap = Number.parseFloat(style.rowGap) || 16
+    const rawGap = Number.parseFloat(style.rowGap)
+    const gap = Number.isFinite(rawGap) ? rawGap : 16
 
     const card = grid.firstElementChild as HTMLElement | null
     const itemHeight = card?.getBoundingClientRect().height || options.estimateItemHeight || 280
