@@ -54,6 +54,22 @@ npm run build
 # FastAPI 会自动挂载 frontend/dist，可直接访问 http://127.0.0.1:8000
 ```
 
+## 一键启动（Windows）
+
+桌面快捷方式「夜莺档案」使用官方图标（`bin/identityv.ico`），双击后会调用 `bin/start-nightingale.ps1`：
+
+- 仅在 8000 / 5173 未监听时启动对应服务，已在运行则跳过；
+- 启动日志写入 `work/logs/`（`backend.*.log`、`frontend.*.log`）；
+- 两个端口都就绪后自动打开 <http://127.0.0.1:5173/>；任一服务启动失败会弹窗提示并给出日志目录。
+
+```powershell
+# 手动启动 / 停止
+powershell -ExecutionPolicy Bypass -File bin\start-nightingale.ps1
+powershell -ExecutionPolicy Bypass -File bin\stop-nightingale.ps1
+```
+
+新增 `-NoBrowser` 参数可只起服务、不打开浏览器。
+
 ## 数据刷新
 
 ```powershell
