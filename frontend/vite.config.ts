@@ -5,29 +5,29 @@ export default defineConfig({
   plugins: [vue()],
   server: {
     host: '127.0.0.1',
-    port: 5173,
+    port: 5205,
     watch: {
       ignored: ['**/.*tmpdir/**', '**/*.tmp'],
     },
     proxy: {
       '/api': {
-        target: 'http://127.0.0.1:8000',
+        target: 'http://127.0.0.1:8206',
         changeOrigin: true,
       },
       '/portraits': {
-        target: 'http://127.0.0.1:8000',
+        target: 'http://127.0.0.1:8206',
         changeOrigin: true,
       },
       '/avatars': {
-        target: 'http://127.0.0.1:8000',
+        target: 'http://127.0.0.1:8206',
         changeOrigin: true,
       },
       '/gallery-assets': {
-        target: 'http://127.0.0.1:8000',
+        target: 'http://127.0.0.1:8206',
         changeOrigin: true,
       },
       '/role-day-assets': {
-        target: 'http://127.0.0.1:8000',
+        target: 'http://127.0.0.1:8206',
         changeOrigin: true,
       },
     },

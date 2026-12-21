@@ -1,4 +1,4 @@
-﻿[CmdletBinding()]
+[CmdletBinding()]
 param()
 
 $ErrorActionPreference = 'Stop'
@@ -19,7 +19,7 @@ $link.TargetPath = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\po
 $link.Arguments = '-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "' + $launcher + '"'
 $link.WorkingDirectory = $root
 $link.IconLocation = $icon + ',0'
-$link.Description = '启动夜莺档案：FastAPI 后端 8000 + Vite 前端 5173'
+$link.Description = '启动夜莺档案：FastAPI 后端 8206 + Vite 前端 5205'
 $link.WindowStyle = 1
 $link.Save()
 

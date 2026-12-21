@@ -28,7 +28,7 @@ python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 python scripts/build_db.py
-uvicorn app.main:app --reload --port 8000
+uvicorn app.main:app --reload --port 8206
 
 # 前端（另开终端）
 cd frontend
@@ -36,7 +36,7 @@ npm install
 npm run dev
 ```
 
-前端默认 `http://127.0.0.1:5173`，通过 Vite proxy 把 `/api` 转发到 `8000`。
+前端默认 `http://127.0.0.1:5205`，通过 Vite proxy 把 `/api` 转发到 `8206`。
 
 ## 3. 数据管线
 

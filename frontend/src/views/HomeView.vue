@@ -55,7 +55,7 @@ onMounted(async () => {
   <div v-else-if="error" class="state container">
     <strong>档案室暂时无法进入</strong>
     <p>{{ error }}</p>
-    <p class="muted">请确认后端运行在 8000 端口。</p>
+    <p class="muted">请确认后端运行在 8206 端口。</p>
   </div>
 
   <template v-else>

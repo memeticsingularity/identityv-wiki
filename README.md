@@ -36,7 +36,7 @@ git lfs pull
 cd backend
 pip install -r requirements.txt
 python scripts/build_db.py
-uvicorn app.main:app --reload --port 8000
+uvicorn app.main:app --reload --port 8206
 
 # 2. 前端（另开终端）
 cd frontend
@@ -44,23 +44,23 @@ npm install
 npm run dev
 ```
 
-打开 <http://127.0.0.1:5173>。Vite 会把 `/api`、`/portraits`、`/avatars`、`/gallery-assets`、`/role-day-assets` 代理到 `8000`。
+打开 <http://127.0.0.1:5205>。Vite 会把 `/api`、`/portraits`、`/avatars`、`/gallery-assets`、`/role-day-assets` 代理到 `8206`。
 
 生产构建：
 
 ```powershell
 cd frontend
 npm run build
-# FastAPI 会自动挂载 frontend/dist，可直接访问 http://127.0.0.1:8000
+# FastAPI 会自动挂载 frontend/dist，可直接访问 http://127.0.0.1:8206
 ```
 
 ## 一键启动（Windows）
 
 桌面快捷方式「夜莺档案」使用官方图标（`bin/identityv.ico`），双击后会调用 `bin/start-nightingale.ps1`：
 
-- 仅在 8000 / 5173 未监听时启动对应服务，已在运行则跳过；
+- 仅在 8206 / 5205 未监听时启动对应服务，已在运行则跳过；
 - 启动日志写入 `work/logs/`（`backend.*.log`、`frontend.*.log`）；
-- 两个端口都就绪后自动打开 <http://127.0.0.1:5173/>；任一服务启动失败会弹窗提示并给出日志目录。
+- 两个端口都就绪后自动打开 <http://127.0.0.1:5205/>；任一服务启动失败会弹窗提示并给出日志目录。
 
 ```powershell
 # 手动启动 / 停止

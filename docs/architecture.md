@@ -87,7 +87,7 @@ Base：`/api`
 
 ## 5. 部署形态
 
-- 开发：Vite `5173` + Uvicorn `8000`，Vite proxy。
+- 开发：Vite `5205` + Uvicorn `8206`，Vite proxy。
 - 生产：`npm run build` 产出 `frontend/dist`，由 FastAPI 挂载为静态站点；同一端口提供 `/api`。
 - 也可拆为 Nginx 静态站 + 独立 API，CORS 白名单配置在 `app/config.py`。
 

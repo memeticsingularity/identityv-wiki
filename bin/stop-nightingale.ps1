@@ -4,7 +4,7 @@ param()
 $ErrorActionPreference = 'Stop'
 
 $root = Split-Path -Parent $PSScriptRoot
-$ports = @(8000, 5173)
+$ports = @(8206, 5205)
 $stopped = @()
 
 foreach ($port in $ports) {
