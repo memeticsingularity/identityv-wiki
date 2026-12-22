@@ -96,7 +96,13 @@ if (-not $backendReady -or -not $frontendReady) {
 }
 
 if (-not $NoBrowser) {
-    Start-Process $siteUrl
+    $edge = $null
+    foreach ($c in @(
+        (Join-Path ${env:ProgramFiles(x86)} 'Microsoft\Edge\Application\msedge.exe'),
+        (Join-Path $env:ProgramFiles 'Microsoft\Edge\Application\msedge.exe'),
+        (Join-Path $env:LOCALAPPDATA 'Microsoft\Edge\Application\msedge.exe')
+    )) { if ($c -and (Test-Path -LiteralPath $c)) { $edge = $c; break } }
+    if ($edge) { Start-Process -FilePath $edge -ArgumentList @($siteUrl) } else { Start-Process $siteUrl }
 }
 
 if ($startedBackend -or $startedFrontend) {
